@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Flame, MapPin, Phone, Mail, Clock, Camera, PlayCircle, Share2, ShieldCheck } from 'lucide-react';
+import { Flame, MapPin, Phone, Mail, Clock, Camera, PlayCircle, Share2, ShieldCheck, MessageCircle } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -99,6 +99,16 @@ export function Footer() {
                 <Phone className="h-4 w-4 shrink-0 text-[#FF5420]" />
                 <a href="tel:8607603050" className="transition hover:text-[#FF8252]">
                   8607603050
+                </a>
+                <a
+                  href="https://wa.me/918607603050"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp"
+                  className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
+                >
+                  <MessageCircle className="h-3 w-3" />
+                  WhatsApp
                 </a>
               </li>
               <li className="flex items-center gap-2.5">

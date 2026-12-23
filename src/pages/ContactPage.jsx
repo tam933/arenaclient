@@ -1,14 +1,26 @@
 import { useState } from 'react';
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { api, getErrorMessage } from '../api/client.js';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+
+const CONTACT_PHONE_DISPLAY = '8607603050';
+const CONTACT_PHONE_E164 = '+918607603050';
+const CONTACT_WHATSAPP_NUMBER = '918607603050';
+const CONTACT_EMAIL = 'aryansinger435@gmail.com';
+
+function buildWhatsAppUrl(text) {
+  const query = text ? `?text=${encodeURIComponent(text)}` : '';
+  return `https://wa.me/${CONTACT_WHATSAPP_NUMBER}${query}`;
+}
 
 export function ContactPage() {
   const { showToast } = useToast();
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [lastInquiry, setLastInquiry] = useState(null);
+  const [emailNotified, setEmailNotified] = useState(false);
 
   const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
@@ -18,24 +30,35 @@ export function ContactPage() {
       showToast('Please write at least 10 characters in your message.', 'error');
       return;
     }
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
+    };
     setSubmitting(true);
     try {
-      await api.post('/contact', {
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        subject: form.subject.trim(),
-        message: form.message.trim(),
-      });
+      const { data } = await api.post('/contact', payload);
+      setLastInquiry(payload);
+      setEmailNotified(Boolean(data?.emailNotified));
       setSent(true);
       setForm({ name: '', email: '', phone: '', subject: '', message: '' });
-      showToast('Message sent! Our crew will reply shortly.');
+      showToast(
+        data?.emailNotified
+          ? 'Message sent to our email! We will reply shortly.'
+          : 'Message saved! You can also send it directly on WhatsApp.'
+      );
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
     } finally {
       setSubmitting(false);
     }
   };
+
+  const whatsappInquiryText = lastInquiry
+    ? `Hi HomieArena!\nSubject: ${lastInquiry.subject}\nName: ${lastInquiry.name}\nEmail: ${lastInquiry.email}${lastInquiry.phone ? `\nPhone: ${lastInquiry.phone}` : ''}\nMessage: ${lastInquiry.message}`
+    : 'Hi HomieArena! I have an inquiry.';
 
   return (
     <div className="bg-[#06070A] pb-24 pt-24">
@@ -57,17 +80,21 @@ export function ContactPage() {
               },
               {
                 icon: Phone,
-                title: 'Call or Text',
-                line1: '8607603050',
+                title: 'Call, SMS or WhatsApp',
+                line1: CONTACT_PHONE_DISPLAY,
                 line2: 'Front desk answered during operating hours',
-                href: 'tel:8607603050',
+                href: `tel:${CONTACT_PHONE_DISPLAY}`,
+                actions: [
+                  { label: 'WhatsApp', href: buildWhatsAppUrl('Hi HomieArena! I have a question.'), external: true },
+                  { label: 'Send SMS', href: `sms:${CONTACT_PHONE_E164}` },
+                ],
               },
               {
                 icon: Mail,
                 title: 'Email Us',
-                line1: 'aryansinger435@gmail.com',
+                line1: CONTACT_EMAIL,
                 line2: 'Average response time under 6 hours',
-                href: 'mailto:aryansinger435@gmail.com',
+                href: `mailto:${CONTACT_EMAIL}`,
               },
               {
                 icon: Clock,
@@ -75,7 +102,7 @@ export function ContactPage() {
                 line1: 'Mon – Fri: 5:00 AM – 11:00 PM',
                 line2: 'Sat – Sun: 6:30 AM – 9:00 PM',
               },
-            ].map(({ icon: Icon, title, line1, line2, href }) => (
+            ].map(({ icon: Icon, title, line1, line2, href, actions }) => (
               <div key={title} className="arena-card arena-card-hover flex items-start gap-4 rounded-2xl p-5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FF5420]/25 bg-[#FF5420]/10 text-[#FF7A45]">
                   <Icon className="h-5 w-5" />
@@ -93,6 +120,22 @@ export function ContactPage() {
                     <p className="mt-1 text-sm font-medium text-[#E4E7EC]">{line1}</p>
                   )}
                   <p className="text-xs text-[#848E9E]">{line2}</p>
+                  {actions && (
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {actions.map((action) => (
+                        <a
+                          key={action.label}
+                          href={action.href}
+                          target={action.external ? '_blank' : undefined}
+                          rel={action.external ? 'noopener noreferrer' : undefined}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF5420]/30 bg-[#FF5420]/10 px-2.5 py-1 text-[11px] font-semibold text-[#FF9166] transition hover:border-[#FF5420]/60 hover:bg-[#FF5420]/20"
+                        >
+                          {action.label === 'WhatsApp' && <MessageCircle className="h-3.5 w-3.5" />}
+                          {action.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -108,15 +151,28 @@ export function ContactPage() {
                   Message Received!
                 </h3>
                 <p className="mt-2 max-w-md text-sm text-[#848E9E]">
-                  Your inquiry has been securely saved and routed directly to our team inside the Admin Dashboard inbox.
+                  {emailNotified
+                    ? `Your inquiry has been saved and emailed directly to ${CONTACT_EMAIL}.`
+                    : 'Your inquiry has been saved to our Admin Dashboard inbox. For an instant reply, send it on WhatsApp too.'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSent(false)}
-                  className="btn-primary mt-6 px-6 py-2.5 text-xs"
-                >
-                  Send Another Message
-                </button>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={buildWhatsAppUrl(whatsappInquiryText)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/25"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Send on WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setSent(false)}
+                    className="btn-primary px-6 py-2.5 text-xs"
+                  >
+                    Send Another Message
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
