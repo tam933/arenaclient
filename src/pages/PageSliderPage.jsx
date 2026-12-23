@@ -163,8 +163,8 @@ export function PageSliderPage() {
       })}
 
       {/* Floating Slide Controls */}
-      <div className="no-print fixed bottom-4 left-1/2 z-40 -translate-x-1/2">
-        <div className="arena-glass relative overflow-hidden rounded-full border border-white/12 px-3 py-2 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.9)]">
+      <div className="no-print fixed bottom-3 left-1/2 z-40 max-w-[calc(100vw-1rem)] -translate-x-1/2 sm:bottom-4">
+        <div className="arena-glass relative overflow-hidden rounded-full border border-white/12 px-2.5 py-1.5 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.9)] sm:px-3 sm:py-2">
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"

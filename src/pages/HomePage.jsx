@@ -231,11 +231,12 @@ export function HomePage() {
   return (
     <div className="bg-[#06070A]">
       {/* Hero Section */}
-      <section className="relative flex min-h-[92vh] items-end overflow-hidden pb-16 pt-28 sm:pb-24">
+      <section className="relative flex min-h-[82vh] items-end overflow-hidden bg-[#06070A] pb-16 pt-28 sm:min-h-[92vh] sm:pb-24">
         <SafeImage
           src={HERO_IMG}
           alt="HomieArena strength and performance gym interior"
           loading="eager"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover object-center opacity-50"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#06070A] via-[#06070A]/60 to-[#06070A]/65" />
@@ -247,7 +248,7 @@ export function HomePage() {
             <div className="badge-ember mb-6 px-4 py-1.5 text-[11px] backdrop-blur-md">
               <Flame className="h-3.5 w-3.5" /> Austin’s Premier Strength & Conditioning Club
             </div>
-            <h1 className="font-display text-6xl font-extrabold uppercase leading-[0.88] text-[#F5F7FA] sm:text-7xl md:text-8xl lg:text-[98px]">
+            <h1 className="font-display text-5xl font-extrabold uppercase leading-[0.88] text-[#F5F7FA] sm:text-7xl md:text-8xl lg:text-[98px]">
               Train Hard.
               <br />
               Rise <span className="text-gradient-ember">Together.</span>

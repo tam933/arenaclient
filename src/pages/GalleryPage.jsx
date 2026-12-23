@@ -130,7 +130,8 @@ export function GalleryPage() {
                   <SafeImage
                     src={item.image}
                     alt={item.title}
-                    loading="eager"
+                    loading={idx < 3 ? 'eager' : 'lazy'}
+                    fetchPriority={idx === 0 ? 'high' : undefined}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 transition group-hover:opacity-100" />

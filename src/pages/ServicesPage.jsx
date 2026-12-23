@@ -183,11 +183,11 @@ export function ServicesPage() {
                   }}
                   className="arena-card arena-card-hover group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#0E1118]">
                     <SafeImage
                       src={prog.image}
                       alt={prog.title}
-                      loading="eager"
+                      loading="lazy"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-transparent to-transparent" />
