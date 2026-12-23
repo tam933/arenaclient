@@ -97,11 +97,15 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#FF5420]" />
-                <span>+1 (555) 201-8890</span>
+                <a href="tel:8607603050" className="transition hover:text-[#FF8252]">
+                  8607603050
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-[#FF5420]" />
-                <span>hello@homiearena.com</span>
+                <a href="mailto:aryansinger435@gmail.com" className="break-all transition hover:text-[#FF8252]">
+                  aryansinger435@gmail.com
+                </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5420]" />

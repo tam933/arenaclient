@@ -58,14 +58,16 @@ export function ContactPage() {
               {
                 icon: Phone,
                 title: 'Call or Text',
-                line1: '+1 (555) 201-8890',
+                line1: '8607603050',
                 line2: 'Front desk answered during operating hours',
+                href: 'tel:8607603050',
               },
               {
                 icon: Mail,
                 title: 'Email Us',
-                line1: 'hello@homiearena.com',
+                line1: 'aryansinger435@gmail.com',
                 line2: 'Average response time under 6 hours',
+                href: 'mailto:aryansinger435@gmail.com',
               },
               {
                 icon: Clock,
@@ -73,14 +75,23 @@ export function ContactPage() {
                 line1: 'Mon – Fri: 5:00 AM – 11:00 PM',
                 line2: 'Sat – Sun: 6:30 AM – 9:00 PM',
               },
-            ].map(({ icon: Icon, title, line1, line2 }) => (
+            ].map(({ icon: Icon, title, line1, line2, href }) => (
               <div key={title} className="arena-card arena-card-hover flex items-start gap-4 rounded-2xl p-5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FF5420]/25 bg-[#FF5420]/10 text-[#FF7A45]">
                   <Icon className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-display text-xl font-bold uppercase text-white">{title}</h3>
-                  <p className="mt-1 text-sm font-medium text-[#E4E7EC]">{line1}</p>
+                  {href ? (
+                    <a
+                      href={href}
+                      className="mt-1 block break-all text-sm font-medium text-[#E4E7EC] transition hover:text-[#FF8252]"
+                    >
+                      {line1}
+                    </a>
+                  ) : (
+                    <p className="mt-1 text-sm font-medium text-[#E4E7EC]">{line1}</p>
+                  )}
                   <p className="text-xs text-[#848E9E]">{line2}</p>
                 </div>
               </div>
