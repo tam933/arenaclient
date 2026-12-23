@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Expand, RefreshCw, X } from 'lucide-react';
 import { api } from '../api/client.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
@@ -7,18 +8,47 @@ import { SafeImage } from '../components/ui/SafeImage.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 
 export function GalleryPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [category, setCategory] = useState('All');
   const [lightboxIdx, setLightboxIdx] = useState(null);
 
-  useEffect(() => {
+  const loadGallery = () => {
+    setLoading(true);
+    setError(false);
     api
       .get('/gallery')
-      .then((res) => setItems(res.data?.data || []))
-      .catch(() => setItems([]))
+      .then((res) => {
+        const list = res.data?.data || [];
+        setItems(list);
+        const requestedPhoto = searchParams.get('photo');
+        if (requestedPhoto) {
+          const foundIdx = list.findIndex((i) => i.id === requestedPhoto);
+          if (foundIdx !== -1) setLightboxIdx(foundIdx);
+        }
+      })
+      .catch(() => {
+        setItems([]);
+        setError(true);
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadGallery();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const closeLightbox = () => {
+    setLightboxIdx(null);
+    if (searchParams.has('photo')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('photo');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const categories = useMemo(() => ['All', ...new Set(items.map((i) => i.category))], [items]);
   const filtered = useMemo(
@@ -29,7 +59,7 @@ export function GalleryPage() {
   useEffect(() => {
     if (lightboxIdx === null || filtered.length === 0) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'Escape') closeLightbox();
       if (e.key === 'ArrowRight') setLightboxIdx((i) => (i + 1) % filtered.length);
       if (e.key === 'ArrowLeft') setLightboxIdx((i) => (i - 1 + filtered.length) % filtered.length);
     };
@@ -40,6 +70,7 @@ export function GalleryPage() {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lightboxIdx, filtered.length]);
 
   const activeItem = lightboxIdx !== null ? filtered[lightboxIdx] : null;
@@ -75,6 +106,16 @@ export function GalleryPage() {
         <div className="mt-10">
           {loading ? (
             <LoadingState label="Loading gallery..." />
+          ) : error ? (
+            <EmptyState
+              title="Could not load gallery photos"
+              description="Make sure the backend API is running on port 5000, then click retry."
+              action={
+                <button type="button" onClick={loadGallery} className="btn-primary px-5 py-2.5 text-xs">
+                  <RefreshCw className="h-4 w-4" /> Retry
+                </button>
+              }
+            />
           ) : filtered.length === 0 ? (
             <EmptyState title="No gallery photos yet" description="Check back soon for new shots." />
           ) : (
@@ -112,13 +153,13 @@ export function GalleryPage() {
       {activeItem && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 backdrop-blur-md"
-          onClick={() => setLightboxIdx(null)}
+          onClick={closeLightbox}
           role="dialog"
           aria-modal="true"
         >
           <button
             type="button"
-            onClick={() => setLightboxIdx(null)}
+            onClick={closeLightbox}
             aria-label="Close lightbox"
             className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#FF5420]"
           >

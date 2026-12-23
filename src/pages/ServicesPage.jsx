@@ -1,30 +1,98 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, CheckCircle2, Clock, Flame, UserCheck, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Flame,
+  RefreshCw,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import { api } from '../api/client.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SafeImage } from '../components/ui/SafeImage.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 
+const DAYS = ['All', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+const TIMETABLE = [
+  { day: 'Mon', time: '6:30 AM', title: 'Foundations Strength', category: 'Strength', coach: 'Marcus Vance', duration: '60 min' },
+  { day: 'Mon', time: '9:00 AM', title: 'Athletic Conditioning', category: 'Conditioning', coach: 'Sienna Morales', duration: '55 min' },
+  { day: 'Mon', time: '5:30 PM', title: 'Arena HIIT Burn', category: 'HIIT', coach: 'Sienna Morales', duration: '45 min' },
+  { day: 'Tue', time: '8:00 AM', title: 'Mobility & Recovery Flow', category: 'Mobility', coach: 'Priya Nair', duration: '45 min' },
+  { day: 'Tue', time: '7:00 PM', title: 'Strike & Condition', category: 'Combat', coach: 'Devon Cole', duration: '50 min' },
+  { day: 'Wed', time: '6:30 AM', title: 'Foundations Strength', category: 'Strength', coach: 'Marcus Vance', duration: '60 min' },
+  { day: 'Wed', time: '12:30 PM', title: 'Arena HIIT Burn', category: 'HIIT', coach: 'Sienna Morales', duration: '45 min' },
+  { day: 'Thu', time: '8:00 AM', title: 'Mobility & Recovery Flow', category: 'Mobility', coach: 'Priya Nair', duration: '45 min' },
+  { day: 'Thu', time: '7:00 PM', title: 'Strike & Condition', category: 'Combat', coach: 'Devon Cole', duration: '50 min' },
+  { day: 'Fri', time: '6:00 PM', title: 'Foundations Strength', category: 'Strength', coach: 'Marcus Vance', duration: '60 min' },
+  { day: 'Sat', time: '9:00 AM', title: 'Athletic Conditioning', category: 'Conditioning', coach: 'Sienna Morales', duration: '55 min' },
+  { day: 'Sat', time: '7:00 PM', title: 'Strike & Condition', category: 'Combat', coach: 'Devon Cole', duration: '50 min' },
+  { day: 'Sun', time: '8:00 AM', title: 'Mobility & Recovery Flow', category: 'Mobility', coach: 'Priya Nair', duration: '45 min' },
+];
+
+function mapCategoryToGoal(cat) {
+  const c = String(cat || '').toLowerCase();
+  if (c.includes('strength')) return 'Build Muscle & Strength';
+  if (c.includes('hiit')) return 'Fat Loss & Conditioning';
+  if (c.includes('combat')) return 'Combat & Boxing Skills';
+  if (c.includes('mobility')) return 'Mobility & Recovery';
+  if (c.includes('conditioning')) return 'Athletic Performance';
+  return 'General Fitness';
+}
+
+function buildEnrollUrl(prog) {
+  const params = new URLSearchParams();
+  if (prog.coach) params.set('trainer', prog.coach);
+  if (prog.title) params.set('program', prog.title);
+  params.set('goal', mapCategoryToGoal(prog.category));
+  return `/register-membership?${params.toString()}`;
+}
+
 export function ServicesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [category, setCategory] = useState('All');
+  const [selectedDay, setSelectedDay] = useState('All');
   const [activeProgram, setActiveProgram] = useState(null);
 
-  useEffect(() => {
+  const loadPrograms = () => {
+    setLoading(true);
+    setError(false);
     api
       .get('/programs')
-      .then((res) => setPrograms(res.data?.data || []))
-      .catch(() => setPrograms([]))
+      .then((res) => {
+        const list = res.data?.data || [];
+        setPrograms(list);
+        const requestedId = searchParams.get('program');
+        if (requestedId) {
+          const found = list.find(
+            (p) => p.id === requestedId || p.slug === requestedId || p.title.toLowerCase() === requestedId.toLowerCase()
+          );
+          if (found) setActiveProgram(found);
+        }
+      })
+      .catch(() => {
+        setPrograms([]);
+        setError(true);
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadPrograms();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!activeProgram) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') setActiveProgram(null);
+      if (e.key === 'Escape') closeModal();
     };
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -33,12 +101,26 @@ export function ServicesPage() {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeProgram]);
+
+  const closeModal = () => {
+    setActiveProgram(null);
+    if (searchParams.has('program')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('program');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const categories = useMemo(() => ['All', ...new Set(programs.map((p) => p.category))], [programs]);
   const filtered = useMemo(
     () => (category === 'All' ? programs : programs.filter((p) => p.category === category)),
     [programs, category]
+  );
+  const filteredSchedule = useMemo(
+    () => (selectedDay === 'All' ? TIMETABLE : TIMETABLE.filter((s) => s.day === selectedDay)),
+    [selectedDay]
   );
 
   return (
@@ -70,6 +152,16 @@ export function ServicesPage() {
         <div className="mt-10">
           {loading ? (
             <LoadingState label="Loading training programs..." />
+          ) : error ? (
+            <EmptyState
+              title="Could not load programs"
+              description="Make sure the backend API is running on port 5000, then click retry."
+              action={
+                <button type="button" onClick={loadPrograms} className="btn-primary px-5 py-2.5 text-xs">
+                  <RefreshCw className="h-4 w-4" /> Retry
+                </button>
+              }
+            />
           ) : filtered.length === 0 ? (
             <EmptyState
               title="No programs match this filter"
@@ -80,7 +172,16 @@ export function ServicesPage() {
               {filtered.map((prog) => (
                 <article
                   key={prog.id}
-                  className="arena-card arena-card-hover group flex flex-col overflow-hidden rounded-2xl"
+                  onClick={() => setActiveProgram(prog)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveProgram(prog);
+                    }
+                  }}
+                  className="arena-card arena-card-hover group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <SafeImage
@@ -121,13 +222,17 @@ export function ServicesPage() {
                     <div className="mt-5 flex items-center justify-between gap-3 pt-1">
                       <button
                         type="button"
-                        onClick={() => setActiveProgram(prog)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveProgram(prog);
+                        }}
                         className="text-xs font-bold uppercase tracking-wider text-[#F5F7FA] underline decoration-[#FF5420] decoration-2 underline-offset-4 transition hover:text-[#FF8252]"
                       >
                         Program Details
                       </button>
                       <Link
-                        to="/register-membership"
+                        to={buildEnrollUrl(prog)}
+                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-white transition hover:border-[#FF5420] hover:bg-[#FF5420]"
                       >
                         Join <ArrowRight className="h-3.5 w-3.5" />
@@ -141,10 +246,90 @@ export function ServicesPage() {
         </div>
       </section>
 
+      {/* Weekly Class Timetable */}
+      <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeader
+            eyebrow="Weekly Timetable"
+            title="Live Class Schedule"
+            subtitle="Filter sessions by day and jump directly into program details or membership enrollment."
+          />
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#0B0D12] p-1">
+            {DAYS.map((day) => (
+              <button
+                key={day}
+                type="button"
+                onClick={() => setSelectedDay(day)}
+                className={`rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
+                  selectedDay === day
+                    ? 'bg-[#FF5420] text-white'
+                    : 'text-[#848E9E] hover:text-white'
+                }`}
+              >
+                {day}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="arena-card mt-8 overflow-x-auto rounded-2xl">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#848E9E]">
+              <tr>
+                <th className="px-5 py-3.5">Day</th>
+                <th className="px-5 py-3.5">Time</th>
+                <th className="px-5 py-3.5">Session</th>
+                <th className="px-5 py-3.5">Coach</th>
+                <th className="px-5 py-3.5">Duration</th>
+                <th className="px-5 py-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.05]">
+              {filteredSchedule.map((slot, idx) => {
+                const matchedProgram = programs.find(
+                  (p) => p.title.toLowerCase() === slot.title.toLowerCase()
+                );
+                return (
+                  <tr key={`${slot.day}-${slot.time}-${idx}`} className="transition hover:bg-white/[0.025]">
+                    <td className="px-5 py-3.5 font-bold uppercase text-[#FF8252]">{slot.day}</td>
+                    <td className="font-mono-num px-5 py-3.5 text-white">{slot.time}</td>
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold text-white">{slot.title}</p>
+                      <p className="text-[11px] uppercase tracking-wider text-[#6E7787]">{slot.category}</p>
+                    </td>
+                    <td className="px-5 py-3.5 text-[#C8CFD9]">{slot.coach}</td>
+                    <td className="px-5 py-3.5 text-[#848E9E]">{slot.duration}</td>
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        {matchedProgram && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveProgram(matchedProgram)}
+                            className="btn-secondary px-3 py-1.5 text-[10px]"
+                          >
+                            Details
+                          </button>
+                        )}
+                        <Link
+                          to={buildEnrollUrl(matchedProgram || slot)}
+                          className="btn-primary px-3 py-1.5 text-[10px]"
+                        >
+                          Reserve <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       {activeProgram && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          onClick={() => setActiveProgram(null)}
+          onClick={closeModal}
           role="dialog"
           aria-modal="true"
         >
@@ -157,7 +342,7 @@ export function ServicesPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-[#0C0F15]/30 to-transparent" />
               <button
                 type="button"
-                onClick={() => setActiveProgram(null)}
+                onClick={closeModal}
                 aria-label="Close program details"
                 className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-[#FF5420]"
               >
@@ -211,12 +396,12 @@ export function ServicesPage() {
                 </div>
               )}
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/register-membership" className="btn-primary flex-1 px-5 py-3 text-xs">
+                <Link to={buildEnrollUrl(activeProgram)} className="btn-primary flex-1 px-5 py-3 text-xs">
                   Enroll With Membership <ArrowRight className="h-4 w-4" />
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setActiveProgram(null)}
+                  onClick={closeModal}
                   className="btn-secondary px-5 py-3 text-xs"
                 >
                   Close

@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Dumbbell } from 'lucide-react';
 
-export function SafeImage({ src, alt, className = '', loading = 'lazy' }) {
-  const [failed, setFailed] = useState(false);
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  loading = 'lazy',
+  fallbackSrc = '/images/hero-gym.jpg',
+}) {
+  const [stage, setStage] = useState('primary'); // 'primary' | 'fallback' | 'empty'
 
   useEffect(() => {
-    setFailed(false);
-  }, [src]);
+    setStage(src ? 'primary' : fallbackSrc ? 'fallback' : 'empty');
+  }, [src, fallbackSrc]);
 
-  if (!src || failed) {
+  const activeSrc = stage === 'primary' ? src : stage === 'fallback' ? fallbackSrc : '';
+
+  if (!activeSrc || stage === 'empty') {
     return (
       <div
-        className={`flex items-center justify-center bg-gradient-to-br from-[#161b24] to-[#0b0d12] text-white/20 ${className}`}
+        className={`flex items-center justify-center bg-gradient-to-br from-[#161b24] to-[#0b0d12] text-white/25 ${className}`}
         aria-label={alt}
       >
         <Dumbbell className="h-9 w-9" />
@@ -21,10 +29,17 @@ export function SafeImage({ src, alt, className = '', loading = 'lazy' }) {
 
   return (
     <img
-      src={src}
+      src={activeSrc}
       alt={alt}
       loading={loading}
-      onError={() => setFailed(true)}
+      decoding="async"
+      onError={() => {
+        if (stage === 'primary' && fallbackSrc && fallbackSrc !== src) {
+          setStage('fallback');
+        } else {
+          setStage('empty');
+        }
+      }}
       className={className}
     />
   );

@@ -7,12 +7,15 @@ import {
   CheckCircle2,
   CreditCard,
   Flame,
+  Info,
   Printer,
+  RefreshCw,
   ShieldCheck,
   Tag,
   X,
 } from 'lucide-react';
 import { api, getErrorMessage } from '../api/client.js';
+import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -36,12 +39,15 @@ export function RegisterMembershipPage() {
   const [plans, setPlans] = useState([]);
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [checkingPromo, setCheckingPromo] = useState(false);
+  const requestedProgram = searchParams.get('program') || '';
+  const requestedGoal = searchParams.get('goal') || '';
 
   const [form, setForm] = useState({
     planId: searchParams.get('plan') || '',
@@ -51,7 +57,7 @@ export function RegisterMembershipPage() {
     fullName: user?.name || '',
     email: user?.email || '',
     phone: user?.phone || '',
-    fitnessGoal: 'Build Muscle & Strength',
+    fitnessGoal: GOALS.includes(requestedGoal) ? requestedGoal : 'Build Muscle & Strength',
     preferredTrainer: searchParams.get('trainer') || 'Any Available Coach',
     startDate: new Date().toISOString().slice(0, 10),
     emergencyContact: '',
@@ -70,13 +76,14 @@ export function RegisterMembershipPage() {
     }
   }, [user]);
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/plans').catch(() => ({ data: { data: [] } })),
-      api.get('/trainers').catch(() => ({ data: { data: [] } })),
-    ])
+  const loadRegistrationData = () => {
+    setLoading(true);
+    setLoadError(false);
+    Promise.all([api.get('/plans'), api.get('/trainers')])
       .then(([pRes, tRes]) => {
-        const fetchedPlans = pRes.data?.data || [];
+        const fetchedPlans = [...(pRes.data?.data || [])].sort(
+          (a, b) => Number(a.monthlyPrice || 0) - Number(b.monthlyPrice || 0)
+        );
         setPlans(fetchedPlans);
         setTrainers(tRes.data?.data || []);
         setForm((prev) => ({
@@ -86,7 +93,14 @@ export function RegisterMembershipPage() {
             : fetchedPlans.find((p) => p.featured)?.id || fetchedPlans[0]?.id || '',
         }));
       })
+      .catch(() => {
+        setLoadError(true);
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadRegistrationData();
   }, []);
 
   const selectedPlan = useMemo(
@@ -111,6 +125,10 @@ export function RegisterMembershipPage() {
   const applyPromoCode = async (rawCode) => {
     const code = String(rawCode || '').trim().toUpperCase();
     if (!code) return;
+    if (appliedPromo && appliedPromo.code === code) {
+      showToast(`${code} is already applied.`, 'info');
+      return;
+    }
     setPromoInput(code);
     setCheckingPromo(true);
     try {
@@ -186,6 +204,24 @@ export function RegisterMembershipPage() {
     return (
       <div className="min-h-screen bg-[#06070A] pt-28">
         <LoadingState label="Preparing registration..." />
+      </div>
+    );
+  }
+
+  if (loadError || plans.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#06070A] px-4 pt-28 sm:px-6">
+        <div className="mx-auto max-w-2xl">
+          <EmptyState
+            title="Could not load membership plans"
+            description="Make sure the backend API is running on port 5000, then click retry."
+            action={
+              <button type="button" onClick={loadRegistrationData} className="btn-primary px-5 py-2.5 text-xs">
+                <RefreshCw className="h-4 w-4" /> Retry
+              </button>
+            }
+          />
+        </div>
       </div>
     );
   }
@@ -510,7 +546,7 @@ export function RegisterMembershipPage() {
                     }}
                     className="btn-primary px-6 py-3 text-xs sm:text-sm"
                   >
-                    Review & Pay <ArrowRight className="h-4 w-4" />
+                    Review &amp; Confirm <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -567,7 +603,25 @@ export function RegisterMembershipPage() {
                     </button>
                   ))}
                 </div>
-                <div className="flex items-center justify-between pt-4">
+                <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-[#06070A]/80 p-4 text-xs leading-relaxed text-[#C8CFD9]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8252]" />
+                  <span>
+                    {form.paymentMethod === 'pay_at_desk' ? (
+                      <>
+                        <strong className="text-amber-300">Reserved as Pending:</strong> Your digital member code is created immediately, and you complete payment at the front desk on your first visit to switch status to <strong>Active</strong>.
+                      </>
+                    ) : form.paymentMethod === 'upi' ? (
+                      <>
+                        <strong className="text-emerald-300">Instant UPI Confirmation:</strong> Your membership activates immediately after confirming below and your digital pass becomes ready to scan at check-in.
+                      </>
+                    ) : (
+                      <>
+                        <strong className="text-emerald-300">Instant Card Activation:</strong> Your membership activates immediately as <strong>Active</strong> with server-verified pricing and an instant printable Arena Pass.
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between pt-2">
                   <button type="button" onClick={() => setStep(2)} className="btn-secondary px-4 py-2.5 text-xs">
                     <ArrowLeft className="h-4 w-4" /> Back
                   </button>
@@ -594,6 +648,22 @@ export function RegisterMembershipPage() {
                   <span className="text-[#848E9E]">Tier</span>
                   <span className="font-bold text-white">{selectedPlan.name}</span>
                 </div>
+                {requestedProgram && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#848E9E]">Program</span>
+                    <span className="truncate font-semibold text-[#FF8252]">{requestedProgram}</span>
+                  </div>
+                )}
+                {form.preferredTrainer && form.preferredTrainer !== 'Any Available Coach' && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#848E9E]">Coach</span>
+                    <span className="truncate font-semibold text-white">{form.preferredTrainer}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-[#848E9E]">Goal</span>
+                  <span className="truncate pl-2 text-right text-white">{form.fitnessGoal}</span>
+                </div>
                 <div className="flex justify-between">
                   <span className="text-[#848E9E]">Billing</span>
                   <span className="capitalize text-white">{form.billingCycle}</span>
@@ -617,11 +687,19 @@ export function RegisterMembershipPage() {
                     />
                     <button
                       type="button"
-                      disabled={checkingPromo || !promoInput.trim()}
+                      disabled={
+                        checkingPromo ||
+                        !promoInput.trim() ||
+                        (appliedPromo && appliedPromo.code === promoInput.trim().toUpperCase())
+                      }
                       onClick={() => applyPromoCode(promoInput)}
-                      className="btn-secondary shrink-0 px-3.5 py-2 text-[11px]"
+                      className="btn-secondary shrink-0 px-3.5 py-2 text-[11px] disabled:opacity-50"
                     >
-                      {checkingPromo ? '...' : 'Apply'}
+                      {checkingPromo
+                        ? '...'
+                        : appliedPromo && appliedPromo.code === promoInput.trim().toUpperCase()
+                        ? 'Applied'
+                        : 'Apply'}
                     </button>
                   </div>
                   {appliedPromo ? (

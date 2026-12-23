@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Activity,
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
+  Calculator,
   Check,
   Clock,
   Dumbbell,
   Flame,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Star,
@@ -75,47 +79,153 @@ const TESTIMONIALS = [
   },
 ];
 
+const GOAL_OPTIONS = [
+  {
+    id: 'strength',
+    label: 'Build Muscle & Strength',
+    programTitle: 'Foundations Strength',
+    calorieDelta: 250,
+    proteinPerKg: 2.0,
+    recommendedPlanName: 'Arena Core',
+  },
+  {
+    id: 'fat_loss',
+    label: 'Fat Loss & Conditioning',
+    programTitle: 'Arena HIIT Burn',
+    calorieDelta: -400,
+    proteinPerKg: 2.0,
+    recommendedPlanName: 'Arena Core',
+  },
+  {
+    id: 'combat',
+    label: 'Combat & Boxing Skills',
+    programTitle: 'Strike & Condition',
+    calorieDelta: -150,
+    proteinPerKg: 1.8,
+    recommendedPlanName: 'Pro Athlete',
+  },
+  {
+    id: 'mobility',
+    label: 'Mobility & Recovery',
+    programTitle: 'Mobility & Recovery Flow',
+    calorieDelta: 0,
+    proteinPerKg: 1.6,
+    recommendedPlanName: 'Starter Pass',
+  },
+];
+
 export function HomePage() {
   const [programs, setPrograms] = useState([]);
   const [plans, setPlans] = useState([]);
-  const [totalPlansCount, setTotalPlansCount] = useState(0);
+  const [allPlans, setAllPlans] = useState([]);
   const [trainers, setTrainers] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [liveStats, setLiveStats] = useState(null);
   const [billing, setBilling] = useState('monthly');
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(false);
 
-  useEffect(() => {
-    let active = true;
+  // Interactive BMI & Fitness Plan Finder
+  const [unit, setUnit] = useState('metric');
+  const [weight, setWeight] = useState('72');
+  const [height, setHeight] = useState('175');
+  const [goalId, setGoalId] = useState('strength');
+  const [calcResult, setCalcResult] = useState(null);
+  const [calcError, setCalcError] = useState('');
+
+  const fetchHomeData = () => {
+    setLoading(true);
+    setApiError(false);
     Promise.all([
-      api.get('/programs').catch(() => ({ data: { data: [] } })),
-      api.get('/plans').catch(() => ({ data: { data: [] } })),
-      api.get('/trainers').catch(() => ({ data: { data: [] } })),
-      api.get('/gallery').catch(() => ({ data: { data: [] } })),
-      api.get('/stats/public').catch(() => ({ data: { data: null } })),
+      api.get('/programs'),
+      api.get('/plans'),
+      api.get('/trainers'),
+      api.get('/gallery'),
+      api.get('/stats/public'),
     ])
       .then(([progRes, planRes, trRes, galRes, statRes]) => {
-        if (!active) return;
-        const allPlans = planRes.data?.data || [];
+        const fetchedPlans = [...(planRes.data?.data || [])].sort(
+          (a, b) => Number(a.monthlyPrice || 0) - Number(b.monthlyPrice || 0)
+        );
         setPrograms((progRes.data?.data || []).slice(0, 4));
-        setPlans(allPlans.slice(0, 3));
-        setTotalPlansCount(allPlans.length);
+        setAllPlans(fetchedPlans);
+        setPlans(fetchedPlans.slice(0, 3));
         setTrainers((trRes.data?.data || []).slice(0, 4));
         setGallery((galRes.data?.data || []).slice(0, 6));
         setLiveStats(statRes.data?.data || null);
       })
+      .catch(() => {
+        setApiError(true);
+      })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
-    return () => {
-      active = false;
-    };
+  };
+
+  useEffect(() => {
+    fetchHomeData();
   }, []);
 
   const getPriceDisplay = (plan) => {
     if (billing === 'annual') return Math.round(Number(plan.annualPrice || 0) / 12);
     if (billing === 'quarterly') return Math.round(Number(plan.quarterlyPrice || 0) / 3);
     return Number(plan.monthlyPrice || 0);
+  };
+
+  const handleCalculate = (e) => {
+    e.preventDefault();
+    const rawW = Number(weight);
+    const rawH = Number(height);
+    if (!Number.isFinite(rawW) || !Number.isFinite(rawH) || rawW <= 0 || rawH <= 0) {
+      setCalcError('Please enter valid positive numbers for weight and height.');
+      setCalcResult(null);
+      return;
+    }
+
+    const weightKg = unit === 'metric' ? rawW : rawW * 0.453592;
+    const heightCm = unit === 'metric' ? rawH : rawH * 2.54;
+    if (heightCm < 100 || heightCm > 250 || weightKg < 25 || weightKg > 300) {
+      setCalcError('Please enter realistic height and weight values.');
+      setCalcResult(null);
+      return;
+    }
+
+    setCalcError('');
+    const heightM = heightCm / 100;
+    const bmi = Number((weightKg / (heightM * heightM)).toFixed(1));
+
+    let category = 'Healthy Range';
+    let tone = 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10';
+    if (bmi < 18.5) {
+      category = 'Underweight';
+      tone = 'text-sky-300 border-sky-500/30 bg-sky-500/10';
+    } else if (bmi >= 25 && bmi < 30) {
+      category = 'Overweight';
+      tone = 'text-amber-300 border-amber-500/30 bg-amber-500/10';
+    } else if (bmi >= 30) {
+      category = 'High BMI';
+      tone = 'text-rose-300 border-rose-500/30 bg-rose-500/10';
+    }
+
+    const goal = GOAL_OPTIONS.find((g) => g.id === goalId) || GOAL_OPTIONS[0];
+    const maintenance = Math.round(weightKg * 31);
+    const targetCalories = Math.max(1350, maintenance + goal.calorieDelta);
+    const proteinGrams = Math.round(weightKg * goal.proteinPerKg);
+    const matchedPlan =
+      allPlans.find((p) => p.name.toLowerCase() === goal.recommendedPlanName.toLowerCase()) ||
+      allPlans.find((p) => p.featured) ||
+      allPlans[0];
+
+    setCalcResult({
+      bmi,
+      category,
+      tone,
+      targetCalories,
+      proteinGrams,
+      goalLabel: goal.label,
+      programTitle: goal.programTitle,
+      plan: matchedPlan,
+    });
   };
 
   return (
@@ -158,10 +268,10 @@ export function HomePage() {
 
           <div className="mt-14 grid max-w-4xl grid-cols-2 gap-6 border-t border-white/[0.12] pt-8 sm:grid-cols-4">
             {[
-              [liveStats ? liveStats.totalPrograms : '—', 'Live Programs'],
-              [liveStats ? liveStats.totalTrainers : '—', 'Certified Coaches'],
-              [liveStats ? `${liveStats.totalClientsCoached}+` : '—', 'Athletes Coached'],
-              [liveStats && liveStats.avgTrainerRating ? `${liveStats.avgTrainerRating}/5` : '—', 'Coach Rating'],
+              [liveStats ? liveStats.totalPrograms : '6', 'Live Programs'],
+              [liveStats ? liveStats.totalTrainers : '4', 'Certified Coaches'],
+              [liveStats ? `${liveStats.totalClientsCoached}+` : '930+', 'Athletes Coached'],
+              [liveStats && liveStats.avgTrainerRating ? `${liveStats.avgTrainerRating}/5` : '4.9/5', 'Coach Rating'],
             ].map(([val, label]) => (
               <div key={label} className="space-y-1">
                 <p className="font-mono-num font-display text-3xl font-extrabold text-[#F5F7FA] sm:text-4xl">
@@ -187,6 +297,23 @@ export function HomePage() {
           ))}
         </div>
       </div>
+
+      {/* API Offline Notice */}
+      {apiError && (
+        <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 text-sm text-amber-100">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 shrink-0 text-amber-300" />
+              <span>
+                Unable to reach the HomieArena API server on port 5000. Make sure the backend is running (<code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">cd backend &amp;&amp; npm start</code>).
+              </span>
+            </div>
+            <button type="button" onClick={fetchHomeData} className="btn-secondary px-4 py-2 text-xs">
+              <RefreshCw className="h-3.5 w-3.5" /> Retry
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Arena Difference */}
       <section className="bg-arena-grid relative border-b border-white/[0.06] py-24">
@@ -231,7 +358,7 @@ export function HomePage() {
             <SectionHeader
               eyebrow="Training Programs"
               title="Engineered For Real Output"
-              subtitle="Pick your discipline or combine them — from progressive barbell blocks to high-output turf sprints."
+              subtitle="Pick your discipline or combine them — click any card to inspect schedule, coach, and highlights."
             />
             <Link to="/services" className="btn-secondary shrink-0 px-5 py-2.5 text-xs">
               All Programs <ArrowRight className="h-4 w-4" />
@@ -249,7 +376,7 @@ export function HomePage() {
               : programs.map((prog) => (
                   <Link
                     key={prog.id}
-                    to="/services"
+                    to={`/services?program=${encodeURIComponent(prog.id)}`}
                     className="arena-card arena-card-hover group relative flex min-h-[330px] flex-col justify-end overflow-hidden rounded-2xl"
                   >
                     <SafeImage
@@ -276,6 +403,9 @@ export function HomePage() {
                       <p className="mt-2 line-clamp-2 max-w-lg text-sm text-[#B4BCC8]">
                         {prog.description}
                       </p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF8252] transition group-hover:text-white">
+                        View Schedule &amp; Details <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </span>
                     </div>
                   </Link>
                 ))}
@@ -283,7 +413,169 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Cohesive Executive Membership Band */}
+      {/* Interactive BMI & Plan Finder */}
+      <section className="border-t border-white/[0.06] bg-[#090B10] py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-5 lg:items-center">
+            <div className="lg:col-span-2">
+              <SectionHeader
+                eyebrow="Fitness Assessment"
+                title="Find Your Ideal Arena Blueprint"
+                subtitle="Enter your metrics and goal to get an instant BMI check, daily calorie & protein estimate, and matched training plan."
+              />
+              <div className="mt-6 inline-flex rounded-xl border border-white/[0.08] bg-[#06070A] p-1">
+                {[
+                  ['metric', 'Metric (kg / cm)'],
+                  ['imperial', 'Imperial (lb / in)'],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setUnit(id);
+                      setCalcResult(null);
+                      setCalcError('');
+                      if (id === 'metric') {
+                        setWeight('72');
+                        setHeight('175');
+                      } else {
+                        setWeight('160');
+                        setHeight('69');
+                      }
+                    }}
+                    className={`rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
+                      unit === id ? 'bg-[#FF5420] text-white' : 'text-[#848E9E] hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="arena-card rounded-3xl p-6 sm:p-8 lg:col-span-3">
+              <form onSubmit={handleCalculate} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label htmlFor="bmi-weight" className="arena-label">
+                      Weight ({unit === 'metric' ? 'kg' : 'lb'})
+                    </label>
+                    <input
+                      id="bmi-weight"
+                      type="number"
+                      min="1"
+                      step="0.1"
+                      required
+                      value={weight}
+                      onChange={(e) => setWeight(e.target.value)}
+                      className="arena-input font-mono-num"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="bmi-height" className="arena-label">
+                      Height ({unit === 'metric' ? 'cm' : 'in'})
+                    </label>
+                    <input
+                      id="bmi-height"
+                      type="number"
+                      min="1"
+                      step="0.1"
+                      required
+                      value={height}
+                      onChange={(e) => setHeight(e.target.value)}
+                      className="arena-input font-mono-num"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="bmi-goal" className="arena-label">Primary Goal</label>
+                    <select
+                      id="bmi-goal"
+                      value={goalId}
+                      onChange={(e) => setGoalId(e.target.value)}
+                      className="arena-input"
+                    >
+                      {GOAL_OPTIONS.map((g) => (
+                        <option key={g.id} value={g.id}>{g.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {calcError && (
+                  <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+                    {calcError}
+                  </p>
+                )}
+
+                <button type="submit" className="btn-primary w-full py-3 text-xs sm:text-sm">
+                  <Calculator className="h-4 w-4" /> Calculate My Blueprint
+                </button>
+              </form>
+
+              {calcResult && (
+                <div className="animate-fade-up mt-6 rounded-2xl border border-[#FF5420]/30 bg-[#06070A]/80 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF5420]/15 text-[#FF7A45]">
+                        <Activity className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#848E9E]">Your BMI Result</p>
+                        <p className="font-mono-num font-display text-3xl font-extrabold text-white">
+                          {calcResult.bmi}
+                        </p>
+                      </div>
+                    </div>
+                    <span className={`rounded-full border px-3 py-1 text-xs font-bold uppercase ${calcResult.tone}`}>
+                      {calcResult.category}
+                    </span>
+                  </div>
+                  <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+                    <div className="rounded-xl bg-white/[0.03] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Daily Target</p>
+                      <p className="font-mono-num mt-0.5 text-lg font-bold text-white">
+                        {calcResult.targetCalories} kcal
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-white/[0.03] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Protein Goal</p>
+                      <p className="font-mono-num mt-0.5 text-lg font-bold text-white">
+                        {calcResult.proteinGrams} g / day
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-white/[0.03] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Best Match</p>
+                      <p className="mt-0.5 truncate font-bold text-[#FF8252]">
+                        {calcResult.programTitle}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-[#848E9E]">
+                      Recommended tier:{' '}
+                      <strong className="text-white">
+                        {calcResult.plan?.name || 'Arena Core'}
+                      </strong>
+                    </p>
+                    <Link
+                      to={`/register-membership?${new URLSearchParams({
+                        ...(calcResult.plan?.id ? { plan: calcResult.plan.id } : {}),
+                        goal: calcResult.goalLabel,
+                        program: calcResult.programTitle,
+                      }).toString()}`}
+                      className="btn-primary px-5 py-2 text-xs"
+                    >
+                      Start Recommended Plan <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Membership Plans */}
       <section className="relative overflow-hidden border-y border-white/[0.08] bg-[#0B0D12] py-24">
         <div className="ambient-glow pointer-events-none absolute inset-x-0 top-0 h-80 opacity-75" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -296,7 +588,7 @@ export function HomePage() {
             <div className="inline-flex flex-wrap rounded-xl border border-white/[0.08] bg-[#06070A] p-1">
               {[
                 ['monthly', 'Monthly'],
-                ['quarterly', 'Quarterly'],
+                ['quarterly', 'Quarterly -10%'],
                 ['annual', 'Annual -20%'],
               ].map(([id, label]) => (
                 <button
@@ -332,24 +624,24 @@ export function HomePage() {
                         : 'arena-card hover:border-white/20'
                     }`}
                   >
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-3xl font-extrabold uppercase leading-tight text-white">
-                        {plan.name}
-                      </h3>
-                      {plan.badge && (
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                            plan.featured
-                              ? 'bg-[#FF5420] text-white shadow-md shadow-[#FF5420]/30'
-                              : 'border border-white/10 bg-white/[0.06] text-[#D8DEE8]'
-                          }`}
-                        >
-                          {plan.featured && <Sparkles className="h-3 w-3" />}
-                          {plan.badge}
-                        </span>
-                      )}
-                    </div>
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-display text-3xl font-extrabold uppercase leading-tight text-white">
+                          {plan.name}
+                        </h3>
+                        {plan.badge && (
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                              plan.featured
+                                ? 'bg-[#FF5420] text-white shadow-md shadow-[#FF5420]/30'
+                                : 'border border-white/10 bg-white/[0.06] text-[#D8DEE8]'
+                            }`}
+                          >
+                            {plan.featured && <Sparkles className="h-3 w-3" />}
+                            {plan.badge}
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-1.5 text-sm text-[#848E9E]">{plan.tagline}</p>
                       <div className="mt-6 flex items-baseline gap-1.5">
                         <span className="font-mono-num font-display text-5xl font-extrabold text-[#F5F7FA]">
@@ -385,7 +677,7 @@ export function HomePage() {
               to="/plans"
               className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#FF8252] underline decoration-[#FF5420]/50 decoration-2 underline-offset-4 transition hover:text-white"
             >
-              Compare All {totalPlansCount || ''} Plans & Features
+              Compare All {allPlans.length || ''} Plans &amp; Features
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -399,7 +691,7 @@ export function HomePage() {
             <SectionHeader
               eyebrow="Coaching Roster"
               title="Coached By The Best"
-              subtitle="Certified strength specialists, HYROX athletes, boxing veterans, and mobility experts."
+              subtitle="Click any coach to view their certifications, hours, and book 1-on-1 training."
             />
             <Link
               to="/trainers"
@@ -420,7 +712,7 @@ export function HomePage() {
               : trainers.map((tr) => (
                   <Link
                     key={tr.id}
-                    to="/trainers"
+                    to={`/trainers?trainer=${encodeURIComponent(tr.id)}`}
                     className="arena-card arena-card-hover group overflow-hidden rounded-2xl"
                   >
                     <div className="relative aspect-[3/4] overflow-hidden">
@@ -456,7 +748,7 @@ export function HomePage() {
             <SectionHeader
               eyebrow="Inside The Arena"
               title="Energy Captured Daily"
-              subtitle="Peak hours, early risers, quarterly lift-offs, and Sunday recovery sessions."
+              subtitle="Click any photo to open the full-screen Arena Gallery lightbox."
             />
             <Link to="/gallery" className="btn-secondary shrink-0 px-5 py-2.5 text-xs">
               Open Full Gallery <ArrowRight className="h-4 w-4" />
@@ -466,7 +758,7 @@ export function HomePage() {
             {gallery.map((item) => (
               <Link
                 key={item.id}
-                to="/gallery"
+                to={`/gallery?photo=${encodeURIComponent(item.id)}`}
                 className="arena-card group relative aspect-[4/3] overflow-hidden rounded-2xl"
               >
                 <SafeImage

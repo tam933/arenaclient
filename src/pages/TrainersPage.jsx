@@ -1,30 +1,70 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, AtSign, Award, Calendar, Star, Users, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, AtSign, Award, Calendar, RefreshCw, Star, Users, X } from 'lucide-react';
 import { api } from '../api/client.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SafeImage } from '../components/ui/SafeImage.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 
+function specialtyToGoal(spec) {
+  const s = String(spec || '').toLowerCase();
+  if (s.includes('strength')) return 'Build Muscle & Strength';
+  if (s.includes('hiit')) return 'Fat Loss & Conditioning';
+  if (s.includes('combat')) return 'Combat & Boxing Skills';
+  if (s.includes('mobility')) return 'Mobility & Recovery';
+  return 'General Fitness';
+}
+
 export function TrainersPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [specialty, setSpecialty] = useState('All');
   const [selected, setSelected] = useState(null);
 
-  useEffect(() => {
+  const loadTrainers = () => {
+    setLoading(true);
+    setError(false);
     api
       .get('/trainers')
-      .then((res) => setTrainers(res.data?.data || []))
-      .catch(() => setTrainers([]))
+      .then((res) => {
+        const list = res.data?.data || [];
+        setTrainers(list);
+        const requested = searchParams.get('trainer');
+        if (requested) {
+          const match = list.find(
+            (t) => t.id === requested || t.name.toLowerCase() === requested.toLowerCase()
+          );
+          if (match) setSelected(match);
+        }
+      })
+      .catch(() => {
+        setTrainers([]);
+        setError(true);
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadTrainers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const closeModal = () => {
+    setSelected(null);
+    if (searchParams.has('trainer')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('trainer');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   useEffect(() => {
     if (!selected) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') setSelected(null);
+      if (e.key === 'Escape') closeModal();
     };
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -33,6 +73,7 @@ export function TrainersPage() {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
 
   const specialties = useMemo(() => ['All', ...new Set(trainers.map((t) => t.specialty))], [trainers]);
@@ -70,6 +111,16 @@ export function TrainersPage() {
         <div className="mt-10">
           {loading ? (
             <LoadingState label="Loading coaching roster..." />
+          ) : error ? (
+            <EmptyState
+              title="Could not load trainers"
+              description="Make sure the backend API is running on port 5000, then click retry."
+              action={
+                <button type="button" onClick={loadTrainers} className="btn-primary px-5 py-2.5 text-xs">
+                  <RefreshCw className="h-4 w-4" /> Retry
+                </button>
+              }
+            />
           ) : filtered.length === 0 ? (
             <EmptyState title="No trainers found" description="Try another specialty filter." />
           ) : (
@@ -92,6 +143,7 @@ export function TrainersPage() {
                     <SafeImage
                       src={tr.image}
                       alt={tr.name}
+                      loading="eager"
                       className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-transparent to-transparent" />
@@ -129,7 +181,7 @@ export function TrainersPage() {
       {selected && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          onClick={() => setSelected(null)}
+          onClick={closeModal}
           role="dialog"
           aria-modal="true"
         >
@@ -143,7 +195,7 @@ export function TrainersPage() {
             <div className="relative p-6 sm:p-8 md:col-span-3">
               <button
                 type="button"
-                onClick={() => setSelected(null)}
+                onClick={closeModal}
                 aria-label="Close trainer profile"
                 className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-white transition hover:bg-[#FF5420]"
               >
@@ -199,7 +251,10 @@ export function TrainersPage() {
                 )}
               </div>
               <Link
-                to={`/register-membership?trainer=${encodeURIComponent(selected.name)}`}
+                to={`/register-membership?${new URLSearchParams({
+                  trainer: selected.name,
+                  goal: specialtyToGoal(selected.specialty),
+                }).toString()}`}
                 className="btn-primary mt-7 w-full py-3 text-xs"
               >
                 Train With {selected.name.split(' ')[0]} <ArrowRight className="h-4 w-4" />

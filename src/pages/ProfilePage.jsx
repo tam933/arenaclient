@@ -8,6 +8,7 @@ import {
   PauseCircle,
   PlayCircle,
   Printer,
+  RefreshCw,
   Save,
   Shield,
   User,
@@ -25,6 +26,7 @@ export function ProfilePage() {
 
   const [memberships, setMemberships] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [editing, setEditing] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
@@ -37,10 +39,15 @@ export function ProfilePage() {
   }, [user]);
 
   const loadMine = () => {
+    setLoading(true);
+    setError(false);
     api
       .get('/memberships/mine')
       .then((res) => setMemberships(res.data?.data || []))
-      .catch(() => setMemberships([]))
+      .catch(() => {
+        setMemberships([]);
+        setError(true);
+      })
       .finally(() => setLoading(false));
   };
 
@@ -189,6 +196,16 @@ export function ProfilePage() {
         <div className="mt-5">
           {loading ? (
             <LoadingState label="Loading your passes..." />
+          ) : error ? (
+            <EmptyState
+              title="Could not load your memberships"
+              description="Make sure the backend API is running on port 5000, then click retry."
+              action={
+                <button type="button" onClick={loadMine} className="btn-primary px-5 py-2.5 text-xs">
+                  <RefreshCw className="h-4 w-4" /> Retry
+                </button>
+              }
+            />
           ) : memberships.length === 0 ? (
             <EmptyState
               title="No active memberships yet"

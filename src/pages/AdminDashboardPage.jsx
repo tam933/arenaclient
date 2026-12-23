@@ -1167,6 +1167,11 @@ export function AdminDashboardPage() {
                   onChange={(e) => setFormState((s) => ({ ...s, image: e.target.value }))}
                   className="arena-input"
                 />
+                {formState.image && (
+                  <div className="overflow-hidden rounded-xl border border-white/[0.08]">
+                    <SafeImage src={formState.image} alt="Program preview" className="aspect-[16/9] w-full object-cover" />
+                  </div>
+                )}
                 <textarea
                   required
                   minLength={10}
@@ -1405,6 +1410,11 @@ export function AdminDashboardPage() {
                   onChange={(e) => setFormState((s) => ({ ...s, image: e.target.value }))}
                   className="arena-input"
                 />
+                {formState.image && (
+                  <div className="overflow-hidden rounded-xl border border-white/[0.08]">
+                    <SafeImage src={formState.image} alt="Trainer preview" className="aspect-[16/9] w-full object-cover object-top" />
+                  </div>
+                )}
                 <input
                   placeholder="Certifications (comma separated)"
                   value={formState.certifications || ''}

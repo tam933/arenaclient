@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
 import { api } from '../api/client.js';
+import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 
@@ -27,15 +28,30 @@ const FAQS = [
 export function PlansPage() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [cycle, setCycle] = useState('monthly');
   const [openFaq, setOpenFaq] = useState(0);
 
-  useEffect(() => {
+  const loadPlans = () => {
+    setLoading(true);
+    setError(false);
     api
       .get('/plans')
-      .then((res) => setPlans(res.data?.data || []))
-      .catch(() => setPlans([]))
+      .then((res) => {
+        const sorted = [...(res.data?.data || [])].sort(
+          (a, b) => Number(a.monthlyPrice || 0) - Number(b.monthlyPrice || 0)
+        );
+        setPlans(sorted);
+      })
+      .catch(() => {
+        setPlans([]);
+        setError(true);
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadPlans();
   }, []);
 
   const cycleTotal = (plan) =>
@@ -81,6 +97,18 @@ export function PlansPage() {
 
         {loading ? (
           <LoadingState label="Loading membership tiers..." />
+        ) : error ? (
+          <div className="mt-10">
+            <EmptyState
+              title="Could not load membership plans"
+              description="Make sure the backend API is running on port 5000, then click retry."
+              action={
+                <button type="button" onClick={loadPlans} className="btn-primary px-5 py-2.5 text-xs">
+                  <RefreshCw className="h-4 w-4" /> Retry
+                </button>
+              }
+            />
+          </div>
         ) : (
           <>
             <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
@@ -201,7 +229,13 @@ export function PlansPage() {
               </p>
             </div>
           </div>
-          <Link to="/register-membership" className="btn-primary shrink-0 px-5 py-2.5 text-xs">
+          <Link
+            to={`/register-membership?${new URLSearchParams({
+              ...(plans.find((p) => p.featured)?.id ? { plan: plans.find((p) => p.featured).id } : {}),
+              cycle,
+            }).toString()}`}
+            className="btn-primary shrink-0 px-5 py-2.5 text-xs"
+          >
             Claim Trial Week
           </Link>
         </div>

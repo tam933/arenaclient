@@ -5,6 +5,8 @@ import { Footer } from './Footer.jsx';
 
 export function PublicLayout() {
   const { pathname } = useLocation();
+  const isSliderHome = pathname === '/';
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
@@ -15,7 +17,7 @@ export function PublicLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      {!isSliderHome && <Footer />}
     </div>
   );
 }
