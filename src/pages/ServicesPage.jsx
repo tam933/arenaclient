@@ -10,7 +10,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, API_UNAVAILABLE_MESSAGE } from '../api/client.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SafeImage } from '../components/ui/SafeImage.jsx';
@@ -155,7 +155,7 @@ export function ServicesPage() {
           ) : error ? (
             <EmptyState
               title="Could not load programs"
-              description="Make sure the backend API is running on port 5000, then click retry."
+              description={API_UNAVAILABLE_MESSAGE}
               action={
                 <button type="button" onClick={loadPrograms} className="btn-primary px-5 py-2.5 text-xs">
                   <RefreshCw className="h-4 w-4" /> Retry

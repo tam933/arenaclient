@@ -18,7 +18,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, API_UNAVAILABLE_MESSAGE } from '../api/client.js';
 import { SafeImage } from '../components/ui/SafeImage.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 
@@ -305,7 +305,13 @@ export function HomePage() {
             <div className="flex items-center gap-3">
               <AlertCircle className="h-5 w-5 shrink-0 text-amber-300" />
               <span>
-                Unable to reach the HomieArena API server on port 5000. Make sure the backend is running (<code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">cd backend &amp;&amp; npm start</code>).
+                {import.meta.env.DEV ? (
+                  <>
+                    Unable to reach the HomieArena API server on port 5000. Make sure the backend is running (<code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">cd backend &amp;&amp; npm start</code>).
+                  </>
+                ) : (
+                  API_UNAVAILABLE_MESSAGE
+                )}
               </span>
             </div>
             <button type="button" onClick={fetchHomeData} className="btn-secondary px-4 py-2 text-xs">

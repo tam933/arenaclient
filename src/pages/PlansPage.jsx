@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, API_UNAVAILABLE_MESSAGE } from '../api/client.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
@@ -101,7 +101,7 @@ export function PlansPage() {
           <div className="mt-10">
             <EmptyState
               title="Could not load membership plans"
-              description="Make sure the backend API is running on port 5000, then click retry."
+              description={API_UNAVAILABLE_MESSAGE}
               action={
                 <button type="button" onClick={loadPlans} className="btn-primary px-5 py-2.5 text-xs">
                   <RefreshCw className="h-4 w-4" /> Retry

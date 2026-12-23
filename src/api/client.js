@@ -1,6 +1,27 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+export const API_BASE = rawApiUrl
+  ? rawApiUrl.endsWith('/api')
+    ? rawApiUrl
+    : `${rawApiUrl}/api`
+  : '/api';
+
+export const API_ORIGIN = API_BASE.startsWith('http')
+  ? API_BASE.replace(/\/api$/, '')
+  : '';
+
+export function resolveAssetUrl(src) {
+  if (!src || typeof src !== 'string') return '';
+  if (src.startsWith('/uploads/') && API_ORIGIN) {
+    return `${API_ORIGIN}${src}`;
+  }
+  return src;
+}
+
+export const API_UNAVAILABLE_MESSAGE = import.meta.env.DEV
+  ? 'Make sure the backend API is running on port 5000, then click retry.'
+  : 'Unable to reach the backend API. Make sure VITE_API_URL is configured on Vercel and the server is live, then click retry.';
 
 export const api = axios.create({
   baseURL: API_BASE,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Dumbbell } from 'lucide-react';
+import { resolveAssetUrl } from '../../api/client.js';
 
 export function SafeImage({
   src,
@@ -14,7 +15,8 @@ export function SafeImage({
     setStage(src ? 'primary' : fallbackSrc ? 'fallback' : 'empty');
   }, [src, fallbackSrc]);
 
-  const activeSrc = stage === 'primary' ? src : stage === 'fallback' ? fallbackSrc : '';
+  const resolvedSrc = resolveAssetUrl(src);
+  const activeSrc = stage === 'primary' ? resolvedSrc : stage === 'fallback' ? fallbackSrc : '';
 
   if (!activeSrc || stage === 'empty') {
     return (
@@ -34,7 +36,7 @@ export function SafeImage({
       loading={loading}
       decoding="async"
       onError={() => {
-        if (stage === 'primary' && fallbackSrc && fallbackSrc !== src) {
+        if (stage === 'primary' && fallbackSrc && fallbackSrc !== resolvedSrc) {
           setStage('fallback');
         } else {
           setStage('empty');
