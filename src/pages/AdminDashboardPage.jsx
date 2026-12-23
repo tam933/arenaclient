@@ -516,7 +516,10 @@ export function AdminDashboardPage() {
                     {[
                       {
                         label: 'Paid Revenue',
-                        val: `$${Number(overview.stats.totalRevenue || 0).toLocaleString()}`,
+                        val: `$${Number(overview.stats.totalRevenue || 0).toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}`,
                         sub: `${overview.stats.totalMemberships} total passes`,
                         icon: DollarSign,
                       },
@@ -579,6 +582,8 @@ export function AdminDashboardPage() {
                               dataKey="revenue"
                               stroke="#FF5420"
                               strokeWidth={2.5}
+                              dot={{ r: 3, fill: '#FF5420', strokeWidth: 0 }}
+                              activeDot={{ r: 5, fill: '#FF8252' }}
                               fill="url(#voltGrad)"
                             />
                           </AreaChart>
@@ -594,7 +599,13 @@ export function AdminDashboardPage() {
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={overview.planBreakdown}>
                             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                            <XAxis dataKey="name" stroke="#848E9E" fontSize={10} />
+                            <XAxis
+                              dataKey="name"
+                              stroke="#848E9E"
+                              fontSize={10}
+                              interval={0}
+                              tick={{ fill: '#9BA4B4', fontSize: 10 }}
+                            />
                             <YAxis stroke="#848E9E" fontSize={12} allowDecimals={false} />
                             <Tooltip contentStyle={TOOLTIP_STYLE} />
                             <Bar dataKey="members" fill="#FF5420" radius={[8, 8, 0, 0]} />

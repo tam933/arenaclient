@@ -94,6 +94,7 @@ export function AuthPage({ initialMode = 'login' }) {
 
   const handleSendOtp = async (e) => {
     e?.preventDefault?.();
+    if (submitting) return;
     setError('');
     if (!form.email.trim()) {
       setError('Please enter your email address.');
@@ -130,6 +131,7 @@ export function AuthPage({ initialMode = 'login' }) {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     if (otpCode.length !== 6) {
       setError('Please enter the complete 6-digit verification code.');
       return;

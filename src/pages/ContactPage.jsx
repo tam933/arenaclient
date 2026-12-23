@@ -41,6 +41,7 @@ export function ContactPage() {
     <div className="bg-[#06070A] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
+          as="h1"
           eyebrow="Contact Us"
           title="Let’s Get You On The Floor"
           subtitle="Questions about memberships, corporate team rates, personal coaching, or booking a free facility tour? Drop us a line."

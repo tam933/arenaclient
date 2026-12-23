@@ -1,5 +1,14 @@
-export function SectionHeader({ eyebrow, title, subtitle, align = 'left', dark = true, className = '' }) {
+export function SectionHeader({
+  eyebrow,
+  title,
+  subtitle,
+  align = 'left',
+  dark = true,
+  as = 'h2',
+  className = '',
+}) {
   const alignCls = align === 'center' ? 'mx-auto text-center items-center' : 'items-start text-left';
+  const Heading = as === 'h1' ? 'h1' : 'h2';
   return (
     <div className={`flex max-w-3xl flex-col gap-3 ${alignCls} ${className}`}>
       {eyebrow && (
@@ -8,13 +17,13 @@ export function SectionHeader({ eyebrow, title, subtitle, align = 'left', dark =
           {eyebrow}
         </span>
       )}
-      <h2
+      <Heading
         className={`font-display text-4xl font-extrabold uppercase leading-[0.94] sm:text-5xl md:text-6xl ${
           dark ? 'text-[#F5F7FA]' : 'text-[#0B0D12]'
         }`}
       >
         {title}
-      </h2>
+      </Heading>
       {subtitle && (
         <p
           className={`max-w-2xl text-base leading-relaxed sm:text-[17px] ${

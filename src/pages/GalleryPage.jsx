@@ -48,6 +48,7 @@ export function GalleryPage() {
     <div className="bg-[#06070A] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
+          as="h1"
           eyebrow="Arena Gallery"
           title="Inside The Sweat & Steel"
           subtitle="Snapshots from the strength floor, group conditioning rounds, quarterly lift-offs, and our recovery studio."
@@ -88,6 +89,7 @@ export function GalleryPage() {
                   <SafeImage
                     src={item.image}
                     alt={item.title}
+                    loading="eager"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 transition group-hover:opacity-100" />

@@ -332,22 +332,24 @@ export function HomePage() {
                         : 'arena-card hover:border-white/20'
                     }`}
                   >
-                    {plan.badge && (
-                      <span
-                        className={`absolute right-5 top-5 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                          plan.featured
-                            ? 'bg-[#FF5420] text-white shadow-md shadow-[#FF5420]/30'
-                            : 'border border-white/10 bg-white/[0.06] text-[#D8DEE8]'
-                        }`}
-                      >
-                        {plan.featured && <Sparkles className="h-3 w-3" />}
-                        {plan.badge}
-                      </span>
-                    )}
-                    <div>
-                      <h3 className="font-display text-3xl font-extrabold uppercase text-white">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-display text-3xl font-extrabold uppercase leading-tight text-white">
                         {plan.name}
                       </h3>
+                      {plan.badge && (
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                            plan.featured
+                              ? 'bg-[#FF5420] text-white shadow-md shadow-[#FF5420]/30'
+                              : 'border border-white/10 bg-white/[0.06] text-[#D8DEE8]'
+                          }`}
+                        >
+                          {plan.featured && <Sparkles className="h-3 w-3" />}
+                          {plan.badge}
+                        </span>
+                      )}
+                    </div>
                       <p className="mt-1.5 text-sm text-[#848E9E]">{plan.tagline}</p>
                       <div className="mt-6 flex items-baseline gap-1.5">
                         <span className="font-mono-num font-display text-5xl font-extrabold text-[#F5F7FA]">

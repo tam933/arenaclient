@@ -45,6 +45,7 @@ export function ServicesPage() {
     <div className="bg-[#06070A] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
+          as="h1"
           eyebrow="Services & Training Programs"
           title="Built For Every Engine & Goal"
           subtitle="Structured strength blocks, metabolic conditioning, technical combat rounds, recovery flows, and bespoke 1-on-1 coaching."
@@ -85,6 +86,7 @@ export function ServicesPage() {
                     <SafeImage
                       src={prog.image}
                       alt={prog.title}
+                      loading="eager"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-transparent to-transparent" />

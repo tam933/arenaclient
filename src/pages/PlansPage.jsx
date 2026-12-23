@@ -52,6 +52,7 @@ export function PlansPage() {
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <SectionHeader
+            as="h1"
             eyebrow="Membership Plans"
             title="Invest In Your Strongest Chapter"
             subtitle="Transparent pricing built around how you train. Upgrade, downgrade, or pause anytime."
@@ -92,20 +93,22 @@ export function PlansPage() {
                       : 'arena-card hover:border-white/20'
                   }`}
                 >
-                  {plan.badge && (
-                    <span
-                      className={`absolute right-4 top-4 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                        plan.featured
-                          ? 'bg-[#FF5420] text-white'
-                          : 'border border-white/10 bg-white/[0.06] text-[#DCE1E9]'
-                      }`}
-                    >
-                      {plan.featured && <Sparkles className="h-3 w-3" />}
-                      {plan.badge}
-                    </span>
-                  )}
                   <div>
-                    <h3 className="font-display text-3xl font-extrabold uppercase text-white">
+                    <div className="mb-3 min-h-[24px]">
+                      {plan.badge && (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                            plan.featured
+                              ? 'bg-[#FF5420] text-white shadow-sm shadow-[#FF5420]/30'
+                              : 'border border-white/10 bg-white/[0.06] text-[#DCE1E9]'
+                          }`}
+                        >
+                          {plan.featured && <Sparkles className="h-3 w-3" />}
+                          {plan.badge}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-display text-3xl font-extrabold uppercase leading-tight text-white">
                       {plan.name}
                     </h3>
                     <p className="mt-1.5 min-h-[40px] text-sm text-[#848E9E]">{plan.tagline}</p>

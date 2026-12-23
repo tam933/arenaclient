@@ -288,6 +288,7 @@ export function RegisterMembershipPage() {
     <div className="bg-[#06070A] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
+          as="h1"
           eyebrow="Membership Registration"
           title="Lock In Your Arena Spot"
           subtitle="Complete your 3-step registration below. Pricing and promo discounts are verified securely on our server."

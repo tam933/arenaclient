@@ -45,6 +45,7 @@ export function TrainersPage() {
     <div className="bg-[#06070A] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
+          as="h1"
           eyebrow="Trainers Profile"
           title="Meet Your Performance Crew"
           subtitle="Real coaches with years on the platform, competitive backgrounds, and a knack for unlocking confidence."

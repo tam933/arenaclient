@@ -39,6 +39,7 @@ export function AboutPage() {
     <div className="bg-[#06070A] pt-24">
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
+          as="h1"
           eyebrow="About HomieArena"
           title="Built By Athletes Who Outgrew Commercial Gyms"
           subtitle="We grew tired of fluorescent lights, broken cable pins, and impersonal chains. So we built the training arena we actually wanted to show up to every morning."
