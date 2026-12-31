@@ -32,7 +32,7 @@ export function AdminCrudModal({ title, onClose, children }) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.05] text-[#848E9E] transition hover:bg-[#FF5420] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.06] text-[#A1A1AA] transition hover:bg-[#E50914] hover:text-white"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />

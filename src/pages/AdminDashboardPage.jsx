@@ -57,17 +57,17 @@ const STATUS_BADGES = {
   Pending: 'bg-amber-500/15 text-amber-300 border border-amber-500/20',
   Paused: 'bg-sky-500/15 text-sky-300 border border-sky-500/20',
   Cancelled: 'bg-rose-500/15 text-rose-300 border border-rose-500/20',
-  New: 'bg-[#FF5420]/15 text-[#FF8252] border border-[#FF5420]/25',
+  New: 'bg-[#E50914]/15 text-[#FF5C64] border border-[#E50914]/25',
   Read: 'bg-sky-500/15 text-sky-300 border border-sky-500/20',
   Replied: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/20',
 };
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#0C0F16',
+  backgroundColor: '#0C0C0C',
   borderColor: 'rgba(255,255,255,0.12)',
   borderRadius: '12px',
   fontSize: '12px',
-  color: '#F5F7FA',
+  color: '#FFFFFF',
 };
 
 export function AdminDashboardPage() {
@@ -389,7 +389,7 @@ export function AdminDashboardPage() {
   const openInquiriesCount = inquiries.filter((i) => i.status === 'New').length;
 
   return (
-    <div className="flex min-h-screen bg-[#06070A] text-[#F5F7FA]">
+    <div className="flex min-h-screen bg-[#000000] text-[#FFFFFF]">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
@@ -398,24 +398,24 @@ export function AdminDashboardPage() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-white/[0.08] bg-[#0A0C11] transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-white/[0.08] bg-[#0A0A0A] transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-5">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#FF7A45] to-[#E03C0D] text-white shadow-md shadow-[#FF5420]/25">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#FF3B45] to-[#B80710] text-white shadow-md shadow-[#E50914]/25">
               <Flame className="h-4 w-4 fill-current" />
             </div>
             <span className="font-display text-xl font-extrabold uppercase tracking-wider text-white">
-              Homie<span className="text-[#FF5420]">Admin</span>
+              Homie<span className="text-[#E50914]">Admin</span>
             </span>
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close sidebar"
-            className="text-[#848E9E] lg:hidden"
+            className="text-[#A1A1AA] lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -433,8 +433,8 @@ export function AdminDashboardPage() {
               }}
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                 tab === id
-                  ? 'bg-gradient-to-r from-[#FF5420] to-[#e03c0d] text-white shadow-lg shadow-[#FF5420]/20'
-                  : 'text-[#848E9E] hover:bg-white/[0.05] hover:text-white'
+                  ? 'bg-gradient-to-r from-[#E50914] to-[#B80710] text-white shadow-lg shadow-[#E50914]/20'
+                  : 'text-[#A1A1AA] hover:bg-white/[0.05] hover:text-white'
               }`}
             >
               <span className="flex items-center gap-3">
@@ -444,7 +444,7 @@ export function AdminDashboardPage() {
               {id === 'inquiries' && openInquiriesCount > 0 && (
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    tab === id ? 'bg-black/30 text-white' : 'bg-[#FF5420] text-white'
+                    tab === id ? 'bg-black/30 text-white' : 'bg-[#E50914] text-white'
                   }`}
                 >
                   {openInquiriesCount}
@@ -498,7 +498,7 @@ export function AdminDashboardPage() {
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Sync</span>
             </button>
-            <span className="hidden text-xs text-[#848E9E] sm:inline">
+            <span className="hidden text-xs text-[#A1A1AA] sm:inline">
               Signed in as <strong className="text-white">{user?.name}</strong>
             </span>
             <span className="badge-ember px-3 py-1 text-[10px]">Admin</span>
@@ -544,17 +544,17 @@ export function AdminDashboardPage() {
                     ].map(({ label, val, sub, icon: Icon }) => (
                       <div key={label} className="arena-card arena-card-hover rounded-2xl p-5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#848E9E]">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#A1A1AA]">
                             {label}
                           </span>
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#FF5420]/25 bg-[#FF5420]/10 text-[#FF7A45]">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E50914]/25 bg-[#E50914]/10 text-[#FF3B45]">
                             <Icon className="h-4 w-4" />
                           </div>
                         </div>
                         <p className="font-mono-num mt-3 font-display text-4xl font-extrabold text-white">
                           {val}
                         </p>
-                        <p className="mt-1 text-xs text-[#6E7787]">{sub}</p>
+                        <p className="mt-1 text-xs text-[#71717A]">{sub}</p>
                       </div>
                     ))}
                   </div>
@@ -569,21 +569,21 @@ export function AdminDashboardPage() {
                           <AreaChart data={overview.revenueSeries}>
                             <defs>
                               <linearGradient id="voltGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#FF5420" stopOpacity={0.45} />
-                                <stop offset="95%" stopColor="#FF5420" stopOpacity={0} />
+                                <stop offset="5%" stopColor="#E50914" stopOpacity={0.45} />
+                                <stop offset="95%" stopColor="#E50914" stopOpacity={0} />
                               </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                            <XAxis dataKey="month" stroke="#848E9E" fontSize={12} />
-                            <YAxis stroke="#848E9E" fontSize={12} />
+                            <XAxis dataKey="month" stroke="#A1A1AA" fontSize={12} />
+                            <YAxis stroke="#A1A1AA" fontSize={12} />
                             <Tooltip contentStyle={TOOLTIP_STYLE} />
                             <Area
                               type="monotone"
                               dataKey="revenue"
-                              stroke="#FF5420"
+                              stroke="#E50914"
                               strokeWidth={2.5}
-                              dot={{ r: 3, fill: '#FF5420', strokeWidth: 0 }}
-                              activeDot={{ r: 5, fill: '#FF8252' }}
+                              dot={{ r: 3, fill: '#E50914', strokeWidth: 0 }}
+                              activeDot={{ r: 5, fill: '#FF5C64' }}
                               fill="url(#voltGrad)"
                             />
                           </AreaChart>
@@ -601,14 +601,14 @@ export function AdminDashboardPage() {
                             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                             <XAxis
                               dataKey="name"
-                              stroke="#848E9E"
+                              stroke="#A1A1AA"
                               fontSize={10}
                               interval={0}
-                              tick={{ fill: '#9BA4B4', fontSize: 10 }}
+                              tick={{ fill: '#A1A1AA', fontSize: 10 }}
                             />
-                            <YAxis stroke="#848E9E" fontSize={12} allowDecimals={false} />
+                            <YAxis stroke="#A1A1AA" fontSize={12} allowDecimals={false} />
                             <Tooltip contentStyle={TOOLTIP_STYLE} />
-                            <Bar dataKey="members" fill="#FF5420" radius={[8, 8, 0, 0]} />
+                            <Bar dataKey="members" fill="#E50914" radius={[8, 8, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -633,7 +633,7 @@ export function AdminDashboardPage() {
                             {emailStatus?.configured ? 'Connected' : 'Setup Needed'}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-[#848E9E]">
+                        <p className="mt-1 text-xs text-[#A1A1AA]">
                           {emailStatus?.configured
                             ? `Sending as ${emailStatus.fromName} <${emailStatus.from}> via ${emailStatus.host}:${emailStatus.port}`
                             : 'Add SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and SMTP_FROM in backend/.env to deliver real inbox OTPs.'}
@@ -667,7 +667,7 @@ export function AdminDashboardPage() {
               {tab === 'memberships' && (
                 <div className="space-y-5">
                   <div className="relative max-w-sm">
-                    <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E7787]" />
+                    <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
                     <input
                       type="text"
                       value={search}
@@ -686,7 +686,7 @@ export function AdminDashboardPage() {
                   ) : (
                     <div className="arena-card overflow-x-auto rounded-2xl">
                       <table className="w-full min-w-[820px] text-left text-sm">
-                        <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#848E9E]">
+                        <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#A1A1AA]">
                           <tr>
                             <th className="px-5 py-3.5">Member</th>
                             <th className="px-5 py-3.5">Code</th>
@@ -702,14 +702,14 @@ export function AdminDashboardPage() {
                             <tr key={m.id} className="transition hover:bg-white/[0.025]">
                               <td className="px-5 py-3.5">
                                 <p className="font-semibold text-white">{m.fullName}</p>
-                                <p className="text-xs text-[#6E7787]">{m.email}</p>
+                                <p className="text-xs text-[#71717A]">{m.email}</p>
                               </td>
-                              <td className="font-mono-num px-5 py-3.5 text-xs text-[#FF8252]">
+                              <td className="font-mono-num px-5 py-3.5 text-xs text-[#FF5C64]">
                                 {m.memberCode}
                               </td>
                               <td className="px-5 py-3.5">
                                 <p className="text-white">{m.planName}</p>
-                                <p className="text-xs capitalize text-[#6E7787]">{m.billingCycle}</p>
+                                <p className="text-xs capitalize text-[#71717A]">{m.billingCycle}</p>
                               </td>
                               <td className="font-mono-num px-5 py-3.5 font-semibold text-white">
                                 ${Number(m.totalPrice).toFixed(2)}
@@ -720,7 +720,7 @@ export function AdminDashboardPage() {
                                   onChange={(e) =>
                                     handleMembershipStatus(m.id, { paymentStatus: e.target.value })
                                   }
-                                  className="rounded-lg border border-white/10 bg-[#06070A] px-2.5 py-1.5 text-xs font-semibold capitalize text-white"
+                                  className="rounded-lg border border-white/10 bg-[#000000] px-2.5 py-1.5 text-xs font-semibold capitalize text-white"
                                 >
                                   <option value="paid">paid</option>
                                   <option value="pending">pending</option>
@@ -733,7 +733,7 @@ export function AdminDashboardPage() {
                                   onChange={(e) =>
                                     handleMembershipStatus(m.id, { status: e.target.value })
                                   }
-                                  className="rounded-lg border border-white/10 bg-[#06070A] px-2.5 py-1.5 text-xs font-semibold text-white"
+                                  className="rounded-lg border border-white/10 bg-[#000000] px-2.5 py-1.5 text-xs font-semibold text-white"
                                 >
                                   <option>Active</option>
                                   <option>Pending</option>
@@ -746,7 +746,7 @@ export function AdminDashboardPage() {
                                   type="button"
                                   onClick={() => handleDelete(`/memberships/${m.id}`, 'membership')}
                                   aria-label="Delete membership"
-                                  className="rounded-lg p-2 text-[#848E9E] transition hover:bg-rose-500/15 hover:text-rose-400"
+                                  className="rounded-lg p-2 text-[#A1A1AA] transition hover:bg-rose-500/15 hover:text-rose-400"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </button>
@@ -766,7 +766,7 @@ export function AdminDashboardPage() {
                 ) : (
                   <div className="arena-card overflow-x-auto rounded-2xl">
                     <table className="w-full min-w-[640px] text-left text-sm">
-                      <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#848E9E]">
+                      <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#A1A1AA]">
                         <tr>
                           <th className="px-5 py-3.5">Name</th>
                           <th className="px-5 py-3.5">Email</th>
@@ -779,14 +779,14 @@ export function AdminDashboardPage() {
                         {users.map((u) => (
                           <tr key={u.id} className="transition hover:bg-white/[0.025]">
                             <td className="px-5 py-3.5 font-semibold text-white">{u.name}</td>
-                            <td className="px-5 py-3.5 text-[#C8CFD9]">{u.email}</td>
-                            <td className="px-5 py-3.5 text-[#6E7787]">{u.phone || '—'}</td>
+                            <td className="px-5 py-3.5 text-[#D4D4D8]">{u.email}</td>
+                            <td className="px-5 py-3.5 text-[#71717A]">{u.phone || '—'}</td>
                             <td className="px-5 py-3.5">
                               <select
                                 value={u.role}
                                 disabled={u.id === user?.id}
                                 onChange={(e) => handleUserRole(u.id, e.target.value)}
-                                className="rounded-lg border border-white/10 bg-[#06070A] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                                className="rounded-lg border border-white/10 bg-[#000000] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                               >
                                 <option value="member">member</option>
                                 <option value="admin">admin</option>
@@ -798,7 +798,7 @@ export function AdminDashboardPage() {
                                 disabled={u.id === user?.id}
                                 onClick={() => handleDelete(`/admin/users/${u.id}`, 'user')}
                                 aria-label="Delete user"
-                                className="rounded-lg p-2 text-[#848E9E] transition hover:bg-rose-500/15 hover:text-rose-400 disabled:opacity-30"
+                                className="rounded-lg p-2 text-[#A1A1AA] transition hover:bg-rose-500/15 hover:text-rose-400 disabled:opacity-30"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -831,11 +831,11 @@ export function AdminDashboardPage() {
                           <SafeImage src={p.image} alt={p.title} className="aspect-[16/9] w-full object-cover" />
                           <div className="p-5">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF8252]">
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF5C64]">
                                 {p.category} · {p.intensity}
                               </span>
                               {p.featured && (
-                                <span className="rounded bg-[#FF5420]/20 px-2 py-0.5 text-[9px] font-bold uppercase text-[#FF8252]">
+                                <span className="rounded bg-[#E50914]/20 px-2 py-0.5 text-[9px] font-bold uppercase text-[#FF5C64]">
                                   Featured
                                 </span>
                               )}
@@ -843,7 +843,7 @@ export function AdminDashboardPage() {
                             <h3 className="mt-1 font-display text-2xl font-bold uppercase text-white">
                               {p.title}
                             </h3>
-                            <p className="mt-1 line-clamp-2 text-xs text-[#848E9E]">{p.description}</p>
+                            <p className="mt-1 line-clamp-2 text-xs text-[#A1A1AA]">{p.description}</p>
                             <div className="mt-4 flex gap-2">
                               <button
                                 type="button"
@@ -889,7 +889,7 @@ export function AdminDashboardPage() {
                           key={plan.id}
                           className={`flex flex-col justify-between rounded-2xl border p-5 ${
                             plan.featured
-                              ? 'border-[#FF5420]/50 bg-gradient-to-b from-[#1f130f] to-[#0d1017]'
+                              ? 'border-[#E50914]/50 bg-gradient-to-b from-[#18090B] to-[#0D0D0D]'
                               : 'arena-card'
                           }`}
                         >
@@ -899,15 +899,15 @@ export function AdminDashboardPage() {
                                 {plan.name}
                               </h3>
                               {plan.featured && (
-                                <span className="rounded bg-[#FF5420] px-2 py-0.5 text-[9px] font-bold uppercase text-white">
+                                <span className="rounded bg-[#E50914] px-2 py-0.5 text-[9px] font-bold uppercase text-white">
                                   Featured
                                 </span>
                               )}
                             </div>
-                            <p className="mt-1 text-xs text-[#848E9E]">{plan.tagline}</p>
+                            <p className="mt-1 text-xs text-[#A1A1AA]">{plan.tagline}</p>
                             <p className="font-mono-num mt-4 text-3xl font-bold text-white">
                               ${plan.monthlyPrice}
-                              <span className="text-xs font-normal text-[#6E7787]">/mo</span>
+                              <span className="text-xs font-normal text-[#71717A]">/mo</span>
                             </p>
                           </div>
                           <div className="mt-5 flex gap-2">
@@ -957,13 +957,13 @@ export function AdminDashboardPage() {
                             className="aspect-[4/3] w-full object-cover object-top"
                           />
                           <div className="p-4">
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF8252]">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF5C64]">
                               {tr.specialty}
                             </span>
                             <h3 className="font-display text-2xl font-bold uppercase text-white">
                               {tr.name}
                             </h3>
-                            <p className="text-xs text-[#848E9E]">{tr.role}</p>
+                            <p className="text-xs text-[#A1A1AA]">{tr.role}</p>
                             <div className="mt-4 flex gap-2">
                               <button
                                 type="button"
@@ -1010,7 +1010,7 @@ export function AdminDashboardPage() {
                           <div className="flex items-center justify-between gap-2 p-4">
                             <div className="min-w-0 pr-2">
                               <p className="truncate font-semibold text-white">{g.title}</p>
-                              <p className="text-[11px] uppercase tracking-wider text-[#FF8252]">
+                              <p className="text-[11px] uppercase tracking-wider text-[#FF5C64]">
                                 {g.category}
                               </p>
                             </div>
@@ -1019,7 +1019,7 @@ export function AdminDashboardPage() {
                                 type="button"
                                 onClick={() => openEditModal('gallery', g)}
                                 aria-label="Edit photo"
-                                className="rounded-lg bg-white/[0.06] p-2 text-[#C8CFD9] transition hover:bg-white/[0.15] hover:text-white"
+                                className="rounded-lg bg-white/[0.06] p-2 text-[#D4D4D8] transition hover:bg-white/[0.15] hover:text-white"
                               >
                                 <Edit3 className="h-4 w-4" />
                               </button>
@@ -1059,7 +1059,7 @@ export function AdminDashboardPage() {
                                 {c.status}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs text-[#848E9E]">
+                            <p className="mt-1 text-xs text-[#A1A1AA]">
                               {c.name} · {c.email} {c.phone ? `· ${c.phone}` : ''}
                             </p>
                           </div>
@@ -1067,7 +1067,7 @@ export function AdminDashboardPage() {
                             <select
                               value={c.status}
                               onChange={(e) => handleInquiryStatus(c.id, e.target.value)}
-                              className="rounded-lg border border-white/10 bg-[#06070A] px-2.5 py-1.5 text-xs font-semibold text-white"
+                              className="rounded-lg border border-white/10 bg-[#000000] px-2.5 py-1.5 text-xs font-semibold text-white"
                             >
                               <option>New</option>
                               <option>Read</option>
@@ -1083,7 +1083,7 @@ export function AdminDashboardPage() {
                             </button>
                           </div>
                         </div>
-                        <p className="mt-3 rounded-xl border border-white/[0.06] bg-[#06070A]/80 p-4 text-sm text-[#D6DCE6]">
+                        <p className="mt-3 rounded-xl border border-white/[0.06] bg-[#000000]/80 p-4 text-sm text-[#E4E4E7]">
                           {c.message}
                         </p>
                       </div>
@@ -1188,12 +1188,12 @@ export function AdminDashboardPage() {
                   onChange={(e) => setFormState((s) => ({ ...s, highlights: e.target.value }))}
                   className="arena-input"
                 />
-                <label className="flex items-center gap-2 text-sm text-[#D6DCE6]">
+                <label className="flex items-center gap-2 text-sm text-[#E4E4E7]">
                   <input
                     type="checkbox"
                     checked={Boolean(formState.featured)}
                     onChange={(e) => setFormState((s) => ({ ...s, featured: e.target.checked }))}
-                    className="accent-[#FF5420]"
+                    className="accent-[#E50914]"
                   />
                   Feature on Home Page
                 </label>
@@ -1259,7 +1259,7 @@ export function AdminDashboardPage() {
                   onChange={(e) => setFormState((s) => ({ ...s, badge: e.target.value }))}
                   className="arena-input"
                 />
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/[0.08] bg-[#06070A]/60 p-3">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/[0.08] bg-[#000000]/60 p-3">
                   <div>
                     <label className="arena-label">Classes / Week</label>
                     <input
@@ -1320,12 +1320,12 @@ export function AdminDashboardPage() {
                   onChange={(e) => setFormState((s) => ({ ...s, features: e.target.value }))}
                   className="arena-input"
                 />
-                <label className="flex items-center gap-2 text-sm text-[#D6DCE6]">
+                <label className="flex items-center gap-2 text-sm text-[#E4E4E7]">
                   <input
                     type="checkbox"
                     checked={Boolean(formState.featured)}
                     onChange={(e) => setFormState((s) => ({ ...s, featured: e.target.checked }))}
-                    className="accent-[#FF5420]"
+                    className="accent-[#E50914]"
                   />
                   Highlight as Featured
                 </label>
@@ -1456,13 +1456,13 @@ export function AdminDashboardPage() {
                   onChange={(e) => setFormState((s) => ({ ...s, caption: e.target.value }))}
                   className="arena-input"
                 />
-                <div className="rounded-xl border border-dashed border-white/15 bg-[#06070A] p-4">
+                <div className="rounded-xl border border-dashed border-white/15 bg-[#000000] p-4">
                   <label className="arena-label mb-2">Upload Local Image (JPEG/PNG/WebP, max 5MB)</label>
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs text-[#C8CFD9] file:mr-3 file:rounded-lg file:border-0 file:bg-[#FF5420]/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#FF8252]"
+                    className="w-full text-xs text-[#D4D4D8] file:mr-3 file:rounded-lg file:border-0 file:bg-[#E50914]/15 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#FF5C64]"
                   />
                 </div>
                 <input

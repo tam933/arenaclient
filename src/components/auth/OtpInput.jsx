@@ -78,7 +78,7 @@ export function OtpInput({ value = '', onChange, disabled = false, length = 6 })
           onChange={(e) => handleChange(idx, e.target.value)}
           onKeyDown={(e) => handleKeyDown(idx, e)}
           aria-label={`Digit ${idx + 1} of ${length}`}
-          className="font-mono-num h-12 w-full rounded-xl border border-white/12 bg-[#07080C] text-center text-xl font-bold text-white transition focus:border-[#FF5420] focus:outline-none focus:ring-3 focus:ring-[#FF5420]/20 disabled:opacity-50 sm:h-14 sm:text-2xl"
+          className="font-mono-num h-12 w-full rounded-xl border border-white/14 bg-[#070707] text-center text-xl font-bold text-white transition focus:border-[#E50914] focus:outline-none focus:ring-3 focus:ring-[#E50914]/20 disabled:opacity-50 sm:h-14 sm:text-2xl"
         />
       ))}
     </div>

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, AtSign, Award, Calendar, RefreshCw, Star, Users, X } from 'lucide-react';
-import { api, API_UNAVAILABLE_MESSAGE } from '../api/client.js';
+import { ArrowRight, AtSign, Award, Calendar, Star, Users, X } from 'lucide-react';
+import { api } from '../api/client.js';
+import { FALLBACK_TRAINERS } from '../data/fallbackData.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SafeImage } from '../components/ui/SafeImage.jsx';
@@ -20,17 +21,15 @@ export function TrainersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
   const [specialty, setSpecialty] = useState('All');
   const [selected, setSelected] = useState(null);
 
   const loadTrainers = () => {
     setLoading(true);
-    setError(false);
     api
       .get('/trainers')
       .then((res) => {
-        const list = res.data?.data || [];
+        const list = res.data?.data?.length ? res.data.data : FALLBACK_TRAINERS;
         setTrainers(list);
         const requested = searchParams.get('trainer');
         if (requested) {
@@ -41,8 +40,14 @@ export function TrainersPage() {
         }
       })
       .catch(() => {
-        setTrainers([]);
-        setError(true);
+        setTrainers(FALLBACK_TRAINERS);
+        const requested = searchParams.get('trainer');
+        if (requested) {
+          const match = FALLBACK_TRAINERS.find(
+            (t) => t.id === requested || t.name.toLowerCase() === requested.toLowerCase()
+          );
+          if (match) setSelected(match);
+        }
       })
       .finally(() => setLoading(false));
   };
@@ -83,7 +88,7 @@ export function TrainersPage() {
   );
 
   return (
-    <div className="bg-[#06070A] pb-24 pt-24">
+    <div className="bg-[#000000] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
           as="h1"
@@ -99,8 +104,8 @@ export function TrainersPage() {
               onClick={() => setSpecialty(spec)}
               className={`rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
                 specialty === spec
-                  ? 'bg-[#FF5420] text-white shadow-lg shadow-[#FF5420]/25'
-                  : 'border border-white/[0.08] bg-[#10131A] text-[#B4BCC8] hover:border-white/25 hover:text-white'
+                  ? 'bg-[#E50914] text-white shadow-lg shadow-[#E50914]/25'
+                  : 'border border-white/[0.08] bg-[#111111] text-[#C4C4CC] hover:border-white/25 hover:text-white'
               }`}
             >
               {spec}
@@ -111,16 +116,6 @@ export function TrainersPage() {
         <div className="mt-10">
           {loading ? (
             <LoadingState label="Loading coaching roster..." />
-          ) : error ? (
-            <EmptyState
-              title="Could not load trainers"
-              description={API_UNAVAILABLE_MESSAGE}
-              action={
-                <button type="button" onClick={loadTrainers} className="btn-primary px-5 py-2.5 text-xs">
-                  <RefreshCw className="h-4 w-4" /> Retry
-                </button>
-              }
-            />
           ) : filtered.length === 0 ? (
             <EmptyState title="No trainers found" description="Try another specialty filter." />
           ) : (
@@ -139,19 +134,19 @@ export function TrainersPage() {
                   }}
                   className="arena-card arena-card-hover group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
                 >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#0E1118]">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#101010]">
                     <SafeImage
                       src={tr.image}
                       alt={tr.name}
                       loading="lazy"
                       className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-transparent to-transparent" />
-                    <span className="absolute left-3 top-3 rounded-full bg-[#FF5420] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C0C] via-transparent to-transparent" />
+                    <span className="absolute left-3 top-3 rounded-full bg-[#E50914] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                       {tr.specialty}
                     </span>
                     <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                      <Star className="h-3 w-3 fill-[#FF5420] text-[#FF5420]" />
+                      <Star className="h-3 w-3 fill-[#E50914] text-[#E50914]" />
                       {tr.rating}
                     </span>
                   </div>
@@ -159,14 +154,14 @@ export function TrainersPage() {
                     <h3 className="font-display text-2xl font-extrabold uppercase text-white">
                       {tr.name}
                     </h3>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#FF8252]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#FF5C64]">
                       {tr.role}
                     </p>
-                    <p className="mt-2.5 line-clamp-2 text-sm text-[#848E9E]">{tr.bio}</p>
-                    <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3 text-xs text-[#C8CFD9]">
+                    <p className="mt-2.5 line-clamp-2 text-sm text-[#A1A1AA]">{tr.bio}</p>
+                    <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3 text-xs text-[#D4D4D8]">
                       <span>{tr.experience} exp</span>
                       <span className="inline-flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5 text-[#FF6B35]" />
+                        <Users className="h-3.5 w-3.5 text-[#F22630]" />
                         {tr.clientsCount}+ athletes
                       </span>
                     </div>
@@ -197,7 +192,7 @@ export function TrainersPage() {
                 type="button"
                 onClick={closeModal}
                 aria-label="Close trainer profile"
-                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-white transition hover:bg-[#FF5420]"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.08] text-white transition hover:bg-[#E50914]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -205,32 +200,32 @@ export function TrainersPage() {
               <h2 className="mt-3 font-display text-4xl font-extrabold uppercase text-white">
                 {selected.name}
               </h2>
-              <p className="text-sm font-medium text-[#848E9E]">{selected.role}</p>
-              <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-white/[0.08] bg-[#06070A]/70 p-3.5 text-center">
+              <p className="text-sm font-medium text-[#A1A1AA]">{selected.role}</p>
+              <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-white/[0.08] bg-[#000000]/70 p-3.5 text-center">
                 <div>
                   <p className="font-mono-num text-lg font-bold text-white">{selected.experience}</p>
-                  <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Experience</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">Experience</p>
                 </div>
                 <div>
-                  <p className="font-mono-num text-lg font-bold text-[#FF6B35]">{selected.rating}★</p>
-                  <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Rating</p>
+                  <p className="font-mono-num text-lg font-bold text-[#F22630]">{selected.rating}★</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">Rating</p>
                 </div>
                 <div>
                   <p className="font-mono-num text-lg font-bold text-white">{selected.clientsCount}+</p>
-                  <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Clients</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">Clients</p>
                 </div>
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-[#C8CFD9]">{selected.bio}</p>
+              <p className="mt-5 text-sm leading-relaxed text-[#D4D4D8]">{selected.bio}</p>
               {selected.certifications?.length > 0 && (
                 <div className="mt-5">
-                  <h4 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF8252]">
+                  <h4 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF5C64]">
                     <Award className="h-3.5 w-3.5" /> Certifications
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {selected.certifications.map((cert) => (
                       <span
                         key={cert}
-                        className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-[#E4E7EC]"
+                        className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-[#F4F4F5]"
                       >
                         {cert}
                       </span>
@@ -238,14 +233,14 @@ export function TrainersPage() {
                   </div>
                 </div>
               )}
-              <div className="mt-5 space-y-2 text-xs text-[#B4BCC8]">
+              <div className="mt-5 space-y-2 text-xs text-[#C4C4CC]">
                 <p className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-[#FF6B35]" />
+                  <Calendar className="h-4 w-4 text-[#F22630]" />
                   {selected.schedule}
                 </p>
                 {selected.instagram && (
                   <p className="flex items-center gap-2">
-                    <AtSign className="h-4 w-4 text-[#FF6B35]" />
+                    <AtSign className="h-4 w-4 text-[#F22630]" />
                     {selected.instagram}
                   </p>
                 )}

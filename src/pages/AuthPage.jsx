@@ -199,7 +199,7 @@ export function AuthPage({ initialMode = 'login' }) {
     (tab === 'signup' && signupWithOtp);
 
   return (
-    <div className="grid min-h-screen bg-[#06070A] text-[#F5F7FA] lg:grid-cols-2">
+    <div className="grid min-h-screen bg-[#000000] text-[#FFFFFF] lg:grid-cols-2">
       {/* Editorial Visual Panel */}
       <div className="relative hidden flex-col justify-between overflow-hidden border-r border-white/[0.08] p-12 lg:flex">
         <SafeImage
@@ -208,32 +208,32 @@ export function AuthPage({ initialMode = 'login' }) {
           loading="eager"
           className="absolute inset-0 h-full w-full object-cover opacity-45"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06070A] via-[#06070A]/60 to-[#06070A]/65" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/60 to-[#000000]/65" />
         <div className="ambient-glow pointer-events-none absolute inset-x-0 top-0 h-72" />
 
         <Link to="/" className="relative z-10 inline-flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF7A45] via-[#FF5420] to-[#C73409] text-white shadow-lg shadow-[#FF5420]/25">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF3B45] via-[#E50914] to-[#99060D] text-white shadow-lg shadow-[#E50914]/25">
             <Flame className="h-5 w-5 fill-current" />
           </div>
           <div className="flex flex-col leading-none">
             <span className="font-display text-2xl font-extrabold uppercase tracking-wider text-white">
-              Homie<span className="text-[#FF5420]">Arena</span>
+              Homie<span className="text-[#E50914]">Arena</span>
             </span>
-            <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#848E9E]">
+            <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#A1A1AA]">
               Performance Club
             </span>
           </div>
         </Link>
 
-        <div className="relative z-10 max-w-md space-y-4">
+        <div className="relative z-10 max-w-md space-y-4 rounded-2xl border border-white/30 bg-black/45 p-7 backdrop-blur-md">
           <div className="badge-ember px-3.5 py-1.5 text-[10px] backdrop-blur-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
             Email OTP · JWT · Bcrypt Secured
           </div>
-          <h2 className="font-display text-5xl font-extrabold uppercase leading-[0.92] text-white">
+          <h2 className="font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-white">
             Verified Access. Zero Guesswork.
           </h2>
-          <p className="text-sm leading-relaxed text-[#B4BCC8]">
+          <p className="text-sm leading-relaxed text-[#D4D4D8]">
             Authenticate with a single-use 6-digit verification code hashed at rest with 5-minute expiry, attempt lockouts, and rate limiting — or use your account password.
           </p>
         </div>
@@ -245,7 +245,7 @@ export function AuthPage({ initialMode = 'login' }) {
           <div className="mb-6 flex items-center justify-between gap-4">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#848E9E] transition hover:text-[#FF8252]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] transition hover:text-[#FF5C64]"
             >
               <ArrowLeft className="h-4 w-4" />
               Back Home
@@ -270,7 +270,7 @@ export function AuthPage({ initialMode = 'login' }) {
 
           <div className="arena-card rounded-3xl p-6 sm:p-8">
             {/* Primary Tabs */}
-            <div className="mb-6 grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-[#06070A] p-1">
+            <div className="mb-6 grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-[#000000] p-1">
               {[
                 ['login', 'Member'],
                 ['admin', 'Admin OTP'],
@@ -282,8 +282,8 @@ export function AuthPage({ initialMode = 'login' }) {
                   onClick={() => switchTab(id)}
                   className={`rounded-lg py-2.5 text-[11px] font-bold uppercase tracking-wider transition sm:text-xs ${
                     tab === id
-                      ? 'bg-[#FF5420] text-white shadow-md shadow-[#FF5420]/25'
-                      : 'text-[#848E9E] hover:text-white'
+                      ? 'bg-[#E50914] text-white shadow-md shadow-[#E50914]/25'
+                      : 'text-[#A1A1AA] hover:text-white'
                   }`}
                 >
                   {label}
@@ -298,7 +298,7 @@ export function AuthPage({ initialMode = 'login' }) {
                 ? 'Create Account'
                 : 'Welcome Back'}
             </h1>
-            <p className="mt-1 text-sm text-[#848E9E]">
+            <p className="mt-1 text-sm text-[#A1A1AA]">
               {tab === 'admin'
                 ? 'Enter your administrator email to receive a one-time 6-digit access code.'
                 : tab === 'signup'
@@ -317,8 +317,8 @@ export function AuthPage({ initialMode = 'login' }) {
                   }}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition ${
                     loginMethod === 'otp'
-                      ? 'border-[#FF5420]/60 bg-[#FF5420]/12 text-white'
-                      : 'border-white/[0.08] bg-[#06070A] text-[#848E9E] hover:text-white'
+                      ? 'border-[#E50914]/60 bg-[#E50914]/12 text-white'
+                      : 'border-white/[0.08] bg-[#000000] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
                   <MailCheck className="h-3.5 w-3.5" />
@@ -332,8 +332,8 @@ export function AuthPage({ initialMode = 'login' }) {
                   }}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition ${
                     loginMethod === 'password'
-                      ? 'border-[#FF5420]/60 bg-[#FF5420]/12 text-white'
-                      : 'border-white/[0.08] bg-[#06070A] text-[#848E9E] hover:text-white'
+                      ? 'border-[#E50914]/60 bg-[#E50914]/12 text-white'
+                      : 'border-white/[0.08] bg-[#000000] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
                   <KeyRound className="h-3.5 w-3.5" />
@@ -354,13 +354,13 @@ export function AuthPage({ initialMode = 'login' }) {
             {/* OTP Verification Step */}
             {usingOtp && otpStep === 'verify' ? (
               <form onSubmit={handleVerifyOtp} className="mt-6 space-y-5">
-                <div className="rounded-xl border border-white/[0.08] bg-[#06070A]/80 p-4 text-sm">
+                <div className="rounded-xl border border-white/[0.08] bg-[#000000]/80 p-4 text-sm">
                   <p className="font-semibold text-white">
                     {deliveryInfo?.deliveryMode === 'smtp'
                       ? `Verification code emailed to ${form.email}`
                       : 'Development Mode (SMTP not configured)'}
                   </p>
-                  <p className="mt-1 text-xs text-[#848E9E]">
+                  <p className="mt-1 text-xs text-[#A1A1AA]">
                     {deliveryInfo?.deliveryMode === 'smtp'
                       ? 'Check your inbox (and spam folder on first send). Code expires in 5 minutes.'
                       : 'Configure SMTP in backend/.env to deliver real emails. Click the preview code below to autofill.'}
@@ -398,7 +398,7 @@ export function AuthPage({ initialMode = 'login' }) {
                   <button
                     type="button"
                     onClick={resetOtpFlow}
-                    className="text-[#848E9E] transition hover:text-white"
+                    className="text-[#A1A1AA] transition hover:text-white"
                   >
                     Change email
                   </button>
@@ -406,7 +406,7 @@ export function AuthPage({ initialMode = 'login' }) {
                     type="button"
                     disabled={cooldown > 0 || submitting}
                     onClick={handleSendOtp}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#FF8252] transition hover:text-white disabled:text-[#5E6778]"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#FF5C64] transition hover:text-white disabled:text-[#63636B]"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Code'}
@@ -483,7 +483,7 @@ export function AuthPage({ initialMode = 'login' }) {
                         type="button"
                         onClick={() => setShowPass((v) => !v)}
                         aria-label={showPass ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#848E9E] hover:text-white"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-white"
                       >
                         {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -504,7 +504,7 @@ export function AuthPage({ initialMode = 'login' }) {
                   <button
                     type="button"
                     onClick={() => setSignupWithOtp(false)}
-                    className="block w-full text-center text-xs text-[#848E9E] transition hover:text-white"
+                    className="block w-full text-center text-xs text-[#A1A1AA] transition hover:text-white"
                   >
                     Skip OTP & sign up with password only
                   </button>
@@ -595,7 +595,7 @@ export function AuthPage({ initialMode = 'login' }) {
                       type="button"
                       onClick={() => setShowPass((v) => !v)}
                       aria-label={showPass ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#848E9E] hover:text-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-white"
                     >
                       {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -617,7 +617,7 @@ export function AuthPage({ initialMode = 'login' }) {
                   <button
                     type="button"
                     onClick={() => setSignupWithOtp(true)}
-                    className="block w-full text-center text-xs text-[#FF8252] hover:underline"
+                    className="block w-full text-center text-xs text-[#FF5C64] hover:underline"
                   >
                     Verify email with 6-digit OTP instead
                   </button>
@@ -628,26 +628,26 @@ export function AuthPage({ initialMode = 'login' }) {
 
           {/* Quick Demo Access */}
           <div className="arena-card mt-5 rounded-2xl p-4">
-            <div className="mb-2.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#848E9E]">
-              <Lock className="h-3.5 w-3.5 text-[#FF6B35]" />
+            <div className="mb-2.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#A1A1AA]">
+              <Lock className="h-3.5 w-3.5 text-[#F22630]" />
               Quick Demo Fill
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => fillDemo('login', 'alex@homiearena.com', 'Member@123', 'password')}
-                className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left text-xs transition hover:border-[#FF5420]/50 hover:bg-white/[0.06]"
+                className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left text-xs transition hover:border-[#E50914]/50 hover:bg-white/[0.06]"
               >
                 <p className="font-bold text-white">Member (Password)</p>
-                <p className="truncate text-[10px] text-[#848E9E]">alex@homiearena.com</p>
+                <p className="truncate text-[10px] text-[#A1A1AA]">alex@homiearena.com</p>
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('admin', 'admin@homiearena.com', 'Admin@123', 'otp')}
-                className="rounded-xl border border-[#FF5420]/30 bg-[#FF5420]/10 px-3 py-2.5 text-left text-xs transition hover:border-[#FF5420]"
+                className="rounded-xl border border-[#E50914]/30 bg-[#E50914]/10 px-3 py-2.5 text-left text-xs transition hover:border-[#E50914]"
               >
-                <p className="font-bold text-[#FF8252]">Admin (OTP)</p>
-                <p className="truncate text-[10px] text-[#C8CFD9]">admin@homiearena.com</p>
+                <p className="font-bold text-[#FF5C64]">Admin (OTP)</p>
+                <p className="truncate text-[10px] text-[#D4D4D8]">admin@homiearena.com</p>
               </button>
             </div>
           </div>

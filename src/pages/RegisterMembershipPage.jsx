@@ -14,7 +14,8 @@ import {
   Tag,
   X,
 } from 'lucide-react';
-import { api, API_UNAVAILABLE_MESSAGE, getErrorMessage } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
+import { FALLBACK_PLANS, FALLBACK_TRAINERS } from '../data/fallbackData.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
@@ -84,17 +85,26 @@ export function RegisterMembershipPage() {
         const fetchedPlans = [...(pRes.data?.data || [])].sort(
           (a, b) => Number(a.monthlyPrice || 0) - Number(b.monthlyPrice || 0)
         );
-        setPlans(fetchedPlans);
-        setTrainers(tRes.data?.data || []);
+        const safePlans = fetchedPlans.length ? fetchedPlans : FALLBACK_PLANS;
+        const safeTrainers = tRes.data?.data?.length ? tRes.data.data : FALLBACK_TRAINERS;
+        setPlans(safePlans);
+        setTrainers(safeTrainers);
         setForm((prev) => ({
           ...prev,
-          planId: fetchedPlans.some((p) => p.id === prev.planId)
+          planId: safePlans.some((p) => p.id === prev.planId)
             ? prev.planId
-            : fetchedPlans.find((p) => p.featured)?.id || fetchedPlans[0]?.id || '',
+            : safePlans.find((p) => p.featured)?.id || safePlans[0]?.id || '',
         }));
       })
       .catch(() => {
-        setLoadError(true);
+        setPlans(FALLBACK_PLANS);
+        setTrainers(FALLBACK_TRAINERS);
+        setForm((prev) => ({
+          ...prev,
+          planId: FALLBACK_PLANS.some((p) => p.id === prev.planId)
+            ? prev.planId
+            : FALLBACK_PLANS.find((p) => p.featured)?.id || FALLBACK_PLANS[0]?.id || '',
+        }));
       })
       .finally(() => setLoading(false));
   };
@@ -202,7 +212,7 @@ export function RegisterMembershipPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#06070A] pt-28">
+      <div className="min-h-screen bg-[#000000] pt-28">
         <LoadingState label="Preparing registration..." />
       </div>
     );
@@ -210,11 +220,11 @@ export function RegisterMembershipPage() {
 
   if (loadError || plans.length === 0) {
     return (
-      <div className="min-h-screen bg-[#06070A] px-4 pt-28 sm:px-6">
+      <div className="min-h-screen bg-[#000000] px-4 pt-28 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <EmptyState
             title="Could not load membership plans"
-            description={API_UNAVAILABLE_MESSAGE}
+            description="Unable to reach the backend API. Make sure the backend is running on port 5000, then click retry."
             action={
               <button type="button" onClick={loadRegistrationData} className="btn-primary px-5 py-2.5 text-xs">
                 <RefreshCw className="h-4 w-4" /> Retry
@@ -228,31 +238,31 @@ export function RegisterMembershipPage() {
 
   if (confirmed) {
     return (
-      <div className="min-h-screen bg-[#06070A] px-4 pb-24 pt-28 sm:px-6">
+      <div className="min-h-screen bg-[#000000] px-4 pb-24 pt-28 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5420]/15 text-[#FF6B35]">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E50914]/15 text-[#F22630]">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <h1 className="font-display text-4xl font-extrabold uppercase text-white sm:text-5xl">
               Welcome To The Arena
             </h1>
-            <p className="mt-2 text-sm text-[#848E9E]">
+            <p className="mt-2 text-sm text-[#A1A1AA]">
               Show this digital pass at the front desk on your first day.
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-[#FF5420]/45 bg-gradient-to-br from-[#211410] via-[#12151e] to-[#080a0f] p-7 shadow-[0_28px_70px_-24px_rgba(255,84,32,0.35)] sm:p-9">
+          <div className="overflow-hidden rounded-3xl border border-[#E50914]/45 bg-gradient-to-br from-[#1C0A0D] via-[#121212] to-[#080808] p-7 shadow-[0_28px_70px_-24px_rgba(229,9,20,0.35)] sm:p-9">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.1] pb-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF7A45] to-[#E03C0D] text-white">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF3B45] to-[#B80710] text-white">
                   <Flame className="h-5 w-5 fill-current" />
                 </div>
                 <div>
                   <p className="font-display text-2xl font-extrabold uppercase leading-none text-white">
                     HomieArena Pass
                   </p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF8252]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF5C64]">
                     Official Member Access
                   </p>
                 </div>
@@ -270,31 +280,31 @@ export function RegisterMembershipPage() {
 
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#848E9E]">Member Name</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]">Member Name</p>
                 <p className="mt-0.5 text-lg font-bold text-white">{confirmed.fullName}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#848E9E]">Member ID</p>
-                <p className="font-mono-num mt-0.5 text-lg font-bold text-[#FF8252]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]">Member ID</p>
+                <p className="font-mono-num mt-0.5 text-lg font-bold text-[#FF5C64]">
                   {confirmed.memberCode}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#848E9E]">Tier</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]">Tier</p>
                 <p className="mt-0.5 font-semibold capitalize text-white">
                   {confirmed.planName} ({confirmed.billingCycle})
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#848E9E]">Coach</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]">Coach</p>
                 <p className="mt-0.5 font-semibold text-white">{confirmed.preferredTrainer}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#848E9E]">Start Date</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]">Start Date</p>
                 <p className="font-mono-num mt-0.5 font-semibold text-white">{confirmed.startDate}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#848E9E]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#A1A1AA]">
                   {confirmed.paymentStatus === 'pending' ? 'Amount Due at Desk' : 'Total Paid'}
                 </p>
                 <p className="font-mono-num mt-0.5 text-lg font-bold text-white">
@@ -321,7 +331,7 @@ export function RegisterMembershipPage() {
   }
 
   return (
-    <div className="bg-[#06070A] pb-24 pt-24">
+    <div className="bg-[#000000] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
           as="h1"
@@ -344,19 +354,19 @@ export function RegisterMembershipPage() {
               }}
               className={`flex flex-1 items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider transition ${
                 step === num
-                  ? 'border-[#FF5420]/60 bg-[#FF5420]/15 text-white'
+                  ? 'border-[#E50914]/60 bg-[#E50914]/15 text-white'
                   : step > num
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15'
-                  : 'border-white/[0.08] bg-[#0B0D12] text-[#646E7F]'
+                  : 'border-white/[0.08] bg-[#0B0B0B] text-[#71717A]'
               }`}
             >
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${
                   step === num
-                    ? 'bg-[#FF5420] text-white'
+                    ? 'bg-[#E50914] text-white'
                     : step > num
                     ? 'bg-emerald-500 text-black'
-                    : 'bg-white/10 text-[#848E9E]'
+                    : 'bg-white/10 text-[#A1A1AA]'
                 }`}
               >
                 {step > num ? <Check className="h-3 w-3" /> : num}
@@ -374,7 +384,7 @@ export function RegisterMembershipPage() {
                   <h3 className="font-display text-2xl font-extrabold uppercase text-white">
                     Choose Your Tier & Cycle
                   </h3>
-                  <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#06070A] p-1">
+                  <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#000000] p-1">
                     {['monthly', 'quarterly', 'annual'].map((cycle) => (
                       <button
                         key={cycle}
@@ -382,8 +392,8 @@ export function RegisterMembershipPage() {
                         onClick={() => setForm((p) => ({ ...p, billingCycle: cycle }))}
                         className={`rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
                           form.billingCycle === cycle
-                            ? 'bg-[#FF5420] text-white'
-                            : 'text-[#848E9E] hover:text-white'
+                            ? 'bg-[#E50914] text-white'
+                            : 'text-[#A1A1AA] hover:text-white'
                         }`}
                       >
                         {cycle}
@@ -408,8 +418,8 @@ export function RegisterMembershipPage() {
                         onClick={() => setForm((p) => ({ ...p, planId: plan.id }))}
                         className={`rounded-2xl border p-5 text-left transition ${
                           active
-                            ? 'border-[#FF5420] bg-[#FF5420]/10 shadow-[0_0_0_1px_rgba(255,84,32,0.2)]'
-                            : 'border-white/[0.08] bg-[#06070A]/80 hover:border-white/25'
+                            ? 'border-[#E50914] bg-[#E50914]/10 shadow-[0_0_0_1px_rgba(229,9,20,0.2)]'
+                            : 'border-white/[0.08] bg-[#000000]/80 hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -417,15 +427,15 @@ export function RegisterMembershipPage() {
                             {plan.name}
                           </h4>
                           {plan.badge && (
-                            <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[9px] font-bold uppercase text-[#FF8252]">
+                            <span className="rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[9px] font-bold uppercase text-[#FF5C64]">
                               {plan.badge}
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-xs text-[#848E9E]">{plan.tagline}</p>
+                        <p className="mt-1 text-xs text-[#A1A1AA]">{plan.tagline}</p>
                         <p className="font-mono-num mt-4 text-2xl font-bold text-white">
                           ${price}
-                          <span className="text-xs font-normal text-[#848E9E]">
+                          <span className="text-xs font-normal text-[#A1A1AA]">
                             {' '}
                             / {form.billingCycle === 'annual' ? 'yr' : form.billingCycle === 'quarterly' ? 'qtr' : 'mo'}
                           </span>
@@ -593,18 +603,18 @@ export function RegisterMembershipPage() {
                       onClick={() => setForm((p) => ({ ...p, paymentMethod: id }))}
                       className={`rounded-xl border p-4 text-left transition ${
                         form.paymentMethod === id
-                          ? 'border-[#FF5420] bg-[#FF5420]/10'
-                          : 'border-white/[0.08] bg-[#06070A] hover:border-white/25'
+                          ? 'border-[#E50914] bg-[#E50914]/10'
+                          : 'border-white/[0.08] bg-[#000000] hover:border-white/25'
                       }`}
                     >
-                      <CreditCard className="mb-2 h-4 w-4 text-[#FF6B35]" />
+                      <CreditCard className="mb-2 h-4 w-4 text-[#F22630]" />
                       <p className="text-xs font-bold uppercase text-white">{label}</p>
-                      <p className="mt-0.5 text-[11px] text-[#848E9E]">{sub}</p>
+                      <p className="mt-0.5 text-[11px] text-[#A1A1AA]">{sub}</p>
                     </button>
                   ))}
                 </div>
-                <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-[#06070A]/80 p-4 text-xs leading-relaxed text-[#C8CFD9]">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8252]" />
+                <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-[#000000]/80 p-4 text-xs leading-relaxed text-[#D4D4D8]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5C64]" />
                   <span>
                     {form.paymentMethod === 'pay_at_desk' ? (
                       <>
@@ -645,37 +655,37 @@ export function RegisterMembershipPage() {
             {selectedPlan && (
               <div className="mt-4 space-y-4 border-t border-white/[0.08] pt-4 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[#848E9E]">Tier</span>
+                  <span className="text-[#A1A1AA]">Tier</span>
                   <span className="font-bold text-white">{selectedPlan.name}</span>
                 </div>
                 {requestedProgram && (
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#848E9E]">Program</span>
-                    <span className="truncate font-semibold text-[#FF8252]">{requestedProgram}</span>
+                    <span className="text-[#A1A1AA]">Program</span>
+                    <span className="truncate font-semibold text-[#FF5C64]">{requestedProgram}</span>
                   </div>
                 )}
                 {form.preferredTrainer && form.preferredTrainer !== 'Any Available Coach' && (
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#848E9E]">Coach</span>
+                    <span className="text-[#A1A1AA]">Coach</span>
                     <span className="truncate font-semibold text-white">{form.preferredTrainer}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-[#848E9E]">Goal</span>
+                  <span className="text-[#A1A1AA]">Goal</span>
                   <span className="truncate pl-2 text-right text-white">{form.fitnessGoal}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#848E9E]">Billing</span>
+                  <span className="text-[#A1A1AA]">Billing</span>
                   <span className="capitalize text-white">{form.billingCycle}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#848E9E]">Start Date</span>
+                  <span className="text-[#A1A1AA]">Start Date</span>
                   <span className="font-mono-num text-white">{form.startDate}</span>
                 </div>
 
                 <div className="border-t border-white/[0.08] pt-4">
-                  <label className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#848E9E]">
-                    <Tag className="h-3.5 w-3.5 text-[#FF6B35]" /> Promo Code
+                  <label className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+                    <Tag className="h-3.5 w-3.5 text-[#F22630]" /> Promo Code
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -726,7 +736,7 @@ export function RegisterMembershipPage() {
                           key={code}
                           type="button"
                           onClick={() => applyPromoCode(code)}
-                          className="font-mono-num rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[#848E9E] transition hover:border-[#FF5420]/50 hover:text-[#FF8252]"
+                          className="font-mono-num rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[#A1A1AA] transition hover:border-[#E50914]/50 hover:text-[#FF5C64]"
                         >
                           {code}
                         </button>
@@ -736,7 +746,7 @@ export function RegisterMembershipPage() {
                 </div>
 
                 <div className="space-y-2 border-t border-white/[0.08] pt-4">
-                  <div className="flex justify-between text-[#B4BCC8]">
+                  <div className="flex justify-between text-[#C4C4CC]">
                     <span>Subtotal</span>
                     <span className="font-mono-num">${basePrice.toFixed(2)}</span>
                   </div>
@@ -753,7 +763,7 @@ export function RegisterMembershipPage() {
                     </span>
                   </div>
                 </div>
-                <p className="flex items-center gap-1.5 text-[11px] text-[#848E9E]">
+                <p className="flex items-center gap-1.5 text-[11px] text-[#A1A1AA]">
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Server-verified pricing.
                 </p>
               </div>

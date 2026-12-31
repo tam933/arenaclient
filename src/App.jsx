@@ -4,7 +4,7 @@ import { PublicLayout } from './components/layout/PublicLayout.jsx';
 import { ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.jsx';
 import { LoadingState } from './components/ui/LoadingState.jsx';
-import { PageSliderPage } from './pages/PageSliderPage.jsx';
+import { HomePage } from './pages/HomePage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
 import { ServicesPage } from './pages/ServicesPage.jsx';
 import { PlansPage } from './pages/PlansPage.jsx';
@@ -24,7 +24,7 @@ export default function App() {
     <ErrorBoundary>
       <Routes>
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<PageSliderPage />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/plans" element={<PlansPage />} />
@@ -42,7 +42,7 @@ export default function App() {
             <ProtectedRoute requireAdmin>
               <Suspense
                 fallback={
-                  <div className="flex min-h-screen items-center justify-center bg-[#06070A]">
+                  <div className="flex min-h-screen items-center justify-center bg-[#000000]">
                     <LoadingState label="Loading Admin Control Room..." />
                   </div>
                 }

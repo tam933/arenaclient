@@ -3,25 +3,25 @@ import { Flame, MapPin, Phone, Mail, Clock, Camera, PlayCircle, Share2, ShieldCh
 
 export function Footer() {
   return (
-    <footer className="no-print relative border-t border-white/[0.08] bg-[#040507] text-[#B4BCC8]">
+    <footer className="no-print relative border-t border-white/[0.1] bg-[#030303] text-[#C4C4CC]">
       <div className="arena-divider absolute inset-x-0 top-0" />
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
             <Link to="/" className="group inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF7A45] via-[#FF5420] to-[#C73409] text-white shadow-lg shadow-[#FF5420]/20">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF2B36] via-[#E50914] to-[#99060D] text-white shadow-lg shadow-[#E50914]/25">
                 <Flame className="h-5 w-5 fill-current" />
               </div>
               <div className="flex flex-col leading-none">
-                <span className="font-display text-2xl font-extrabold uppercase tracking-wider text-[#F5F7FA]">
-                  Homie<span className="text-[#FF5420]">Arena</span>
+                <span className="font-display text-2xl font-extrabold uppercase tracking-tight text-white">
+                  Homie<span className="text-[#E50914]">Arena</span>
                 </span>
-                <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#6E7787]">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#71717A]">
                   Performance Club
                 </span>
               </div>
             </Link>
-            <p className="text-sm leading-relaxed text-[#848E9E]">
+            <p className="text-sm leading-relaxed text-[#A1A1AA]">
               Engineered for everyday athletes who train with intent. Calibrated strength floor, sprint turf, combat studio, and recovery lounge under one roof.
             </p>
             <div className="flex gap-2.5 pt-1">
@@ -34,7 +34,7 @@ export function Footer() {
                   key={label}
                   to={to}
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#848E9E] transition hover:border-[#FF5420]/50 hover:bg-[#FF5420]/10 hover:text-[#FF8252]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-[#A1A1AA] transition hover:border-[#E50914]/60 hover:bg-[#E50914]/15 hover:text-white"
                 >
                   <Icon className="h-4 w-4" />
                 </Link>
@@ -43,7 +43,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F5F7FA]">
+            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
               Explore
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -56,7 +56,7 @@ export function Footer() {
                 ['/gallery', 'Arena Gallery'],
               ].map(([to, label]) => (
                 <li key={to}>
-                  <Link to={to} className="text-[#848E9E] transition hover:text-[#FF8252]">
+                  <Link to={to} className="text-[#A1A1AA] transition hover:text-[#FF5C64]">
                     {label}
                   </Link>
                 </li>
@@ -65,7 +65,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F5F7FA]">
+            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
               Members
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -78,7 +78,7 @@ export function Footer() {
                 ['/admin', 'Admin Dashboard'],
               ].map(([to, label]) => (
                 <li key={to}>
-                  <Link to={to} className="text-[#848E9E] transition hover:text-[#FF8252]">
+                  <Link to={to} className="text-[#A1A1AA] transition hover:text-[#FF5C64]">
                     {label}
                   </Link>
                 </li>
@@ -87,17 +87,17 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F5F7FA]">
+            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
               Arena Info
             </h4>
-            <ul className="space-y-3 text-sm text-[#848E9E]">
+            <ul className="space-y-3 text-sm text-[#A1A1AA]">
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5420]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E50914]" />
                 <span>418 Foundry District Blvd, Suite 2B, Austin, TX 78702</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-[#FF5420]" />
-                <a href="tel:8607603050" className="transition hover:text-[#FF8252]">
+                <Phone className="h-4 w-4 shrink-0 text-[#E50914]" />
+                <a href="tel:8607603050" className="transition hover:text-[#FF5C64]">
                   8607603050
                 </a>
                 <a
@@ -112,13 +112,13 @@ export function Footer() {
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-[#FF5420]" />
-                <a href="mailto:aryansinger435@gmail.com" className="break-all transition hover:text-[#FF8252]">
+                <Mail className="h-4 w-4 shrink-0 text-[#E50914]" />
+                <a href="mailto:aryansinger435@gmail.com" className="break-all transition hover:text-[#FF5C64]">
                   aryansinger435@gmail.com
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5420]" />
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#E50914]" />
                 <span>
                   Mon–Fri: 5:00 AM – 11:00 PM
                   <br />
@@ -129,9 +129,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-[#646E7F] sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.1] pt-8 text-xs text-[#71717A] sm:flex-row">
           <p>© {new Date().getFullYear()} HomieArena Performance Club. All rights reserved.</p>
-          <p className="inline-flex items-center gap-1.5 text-[#848E9E]">
+          <p className="inline-flex items-center gap-1.5 text-[#A1A1AA]">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
             Protected with JWT, bcrypt hashing & rate limiting
           </p>
@@ -140,3 +140,8 @@ export function Footer() {
     </footer>
   );
 }
+
+
+
+
+

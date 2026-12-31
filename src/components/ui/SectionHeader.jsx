@@ -12,14 +12,14 @@ export function SectionHeader({
   return (
     <div className={`flex max-w-3xl flex-col gap-3 ${alignCls} ${className}`}>
       {eyebrow && (
-        <span className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#FF8252]">
-          <span className="h-[2px] w-6 rounded-full bg-gradient-to-r from-[#FF5420] to-[#FF9B6A]" />
+        <span className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#FF5C64]">
+          <span className="h-[2px] w-6 rounded-full bg-[#E50914]" />
           {eyebrow}
         </span>
       )}
       <Heading
-        className={`font-display text-4xl font-extrabold uppercase leading-[0.94] sm:text-5xl md:text-6xl ${
-          dark ? 'text-[#F5F7FA]' : 'text-[#0B0D12]'
+        className={`font-display text-4xl font-extrabold tracking-tight leading-[1.02] sm:text-5xl md:text-6xl ${
+          dark ? 'text-white' : 'text-[#09090B]'
         }`}
       >
         {title}
@@ -27,7 +27,7 @@ export function SectionHeader({
       {subtitle && (
         <p
           className={`max-w-2xl text-base leading-relaxed sm:text-[17px] ${
-            dark ? 'text-[#8E98A8]' : 'text-[#4B5260]'
+            dark ? 'text-[#A1A1AA]' : 'text-[#52525B]'
           }`}
         >
           {subtitle}

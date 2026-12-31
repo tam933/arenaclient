@@ -6,11 +6,11 @@ import {
   CheckCircle2,
   Clock,
   Flame,
-  RefreshCw,
   UserCheck,
   X,
 } from 'lucide-react';
-import { api, API_UNAVAILABLE_MESSAGE } from '../api/client.js';
+import { api } from '../api/client.js';
+import { FALLBACK_PROGRAMS } from '../data/fallbackData.js';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { LoadingState } from '../components/ui/LoadingState.jsx';
 import { SafeImage } from '../components/ui/SafeImage.jsx';
@@ -56,18 +56,16 @@ export function ServicesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
   const [category, setCategory] = useState('All');
   const [selectedDay, setSelectedDay] = useState('All');
   const [activeProgram, setActiveProgram] = useState(null);
 
   const loadPrograms = () => {
     setLoading(true);
-    setError(false);
     api
       .get('/programs')
       .then((res) => {
-        const list = res.data?.data || [];
+        const list = res.data?.data?.length ? res.data.data : FALLBACK_PROGRAMS;
         setPrograms(list);
         const requestedId = searchParams.get('program');
         if (requestedId) {
@@ -78,8 +76,14 @@ export function ServicesPage() {
         }
       })
       .catch(() => {
-        setPrograms([]);
-        setError(true);
+        setPrograms(FALLBACK_PROGRAMS);
+        const requestedId = searchParams.get('program');
+        if (requestedId) {
+          const found = FALLBACK_PROGRAMS.find(
+            (p) => p.id === requestedId || p.slug === requestedId || p.title.toLowerCase() === requestedId.toLowerCase()
+          );
+          if (found) setActiveProgram(found);
+        }
       })
       .finally(() => setLoading(false));
   };
@@ -124,7 +128,7 @@ export function ServicesPage() {
   );
 
   return (
-    <div className="bg-[#06070A] pb-24 pt-24">
+    <div className="bg-[#000000] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
           as="h1"
@@ -140,8 +144,8 @@ export function ServicesPage() {
               onClick={() => setCategory(cat)}
               className={`rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
                 category === cat
-                  ? 'bg-[#FF5420] text-white shadow-lg shadow-[#FF5420]/25'
-                  : 'border border-white/[0.08] bg-[#10131A] text-[#B4BCC8] hover:border-white/25 hover:text-white'
+                  ? 'bg-[#E50914] text-white shadow-lg shadow-[#E50914]/25'
+                  : 'border border-white/[0.08] bg-[#111111] text-[#C4C4CC] hover:border-white/25 hover:text-white'
               }`}
             >
               {cat}
@@ -152,16 +156,6 @@ export function ServicesPage() {
         <div className="mt-10">
           {loading ? (
             <LoadingState label="Loading training programs..." />
-          ) : error ? (
-            <EmptyState
-              title="Could not load programs"
-              description={API_UNAVAILABLE_MESSAGE}
-              action={
-                <button type="button" onClick={loadPrograms} className="btn-primary px-5 py-2.5 text-xs">
-                  <RefreshCw className="h-4 w-4" /> Retry
-                </button>
-              }
-            />
           ) : filtered.length === 0 ? (
             <EmptyState
               title="No programs match this filter"
@@ -183,15 +177,15 @@ export function ServicesPage() {
                   }}
                   className="arena-card arena-card-hover group flex cursor-pointer flex-col overflow-hidden rounded-2xl"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[#0E1118]">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#101010]">
                     <SafeImage
                       src={prog.image}
                       alt={prog.title}
                       loading="lazy"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-transparent to-transparent" />
-                    <span className="absolute left-4 top-4 rounded-md bg-[#FF5420] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C0C] via-transparent to-transparent" />
+                    <span className="absolute left-4 top-4 rounded-md bg-[#E50914] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                       {prog.category}
                     </span>
                     <span className="absolute right-4 top-4 rounded-md border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
@@ -202,20 +196,20 @@ export function ServicesPage() {
                     <h3 className="font-display text-2xl font-extrabold uppercase text-white">
                       {prog.title}
                     </h3>
-                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#848E9E]">
+                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#A1A1AA]">
                       {prog.description}
                     </p>
-                    <div className="mt-5 grid grid-cols-2 gap-3 border-y border-white/[0.08] py-3.5 text-xs text-[#C8CFD9]">
+                    <div className="mt-5 grid grid-cols-2 gap-3 border-y border-white/[0.08] py-3.5 text-xs text-[#D4D4D8]">
                       <div className="flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-[#FF6B35]" />
+                        <Clock className="h-3.5 w-3.5 text-[#F22630]" />
                         {prog.duration}
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Flame className="h-3.5 w-3.5 text-[#FF6B35]" />
+                        <Flame className="h-3.5 w-3.5 text-[#F22630]" />
                         {prog.calories}
                       </div>
                       <div className="col-span-2 flex items-center gap-1.5 truncate">
-                        <Calendar className="h-3.5 w-3.5 shrink-0 text-[#FF6B35]" />
+                        <Calendar className="h-3.5 w-3.5 shrink-0 text-[#F22630]" />
                         <span className="truncate">{prog.schedule}</span>
                       </div>
                     </div>
@@ -226,14 +220,14 @@ export function ServicesPage() {
                           e.stopPropagation();
                           setActiveProgram(prog);
                         }}
-                        className="text-xs font-bold uppercase tracking-wider text-[#F5F7FA] underline decoration-[#FF5420] decoration-2 underline-offset-4 transition hover:text-[#FF8252]"
+                        className="text-xs font-bold uppercase tracking-wider text-[#FFFFFF] underline decoration-[#E50914] decoration-2 underline-offset-4 transition hover:text-[#FF5C64]"
                       >
                         Program Details
                       </button>
                       <Link
                         to={buildEnrollUrl(prog)}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-white transition hover:border-[#FF5420] hover:bg-[#FF5420]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-white transition hover:border-[#E50914] hover:bg-[#E50914]"
                       >
                         Join <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
@@ -254,7 +248,7 @@ export function ServicesPage() {
             title="Live Class Schedule"
             subtitle="Filter sessions by day and jump directly into program details or membership enrollment."
           />
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#0B0D12] p-1">
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#0B0B0B] p-1">
             {DAYS.map((day) => (
               <button
                 key={day}
@@ -262,8 +256,8 @@ export function ServicesPage() {
                 onClick={() => setSelectedDay(day)}
                 className={`rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
                   selectedDay === day
-                    ? 'bg-[#FF5420] text-white'
-                    : 'text-[#848E9E] hover:text-white'
+                    ? 'bg-[#E50914] text-white'
+                    : 'text-[#A1A1AA] hover:text-white'
                 }`}
               >
                 {day}
@@ -274,7 +268,7 @@ export function ServicesPage() {
 
         <div className="arena-card mt-8 overflow-x-auto rounded-2xl">
           <table className="w-full min-w-[680px] text-left text-sm">
-            <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#848E9E]">
+            <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#A1A1AA]">
               <tr>
                 <th className="px-5 py-3.5">Day</th>
                 <th className="px-5 py-3.5">Time</th>
@@ -291,14 +285,14 @@ export function ServicesPage() {
                 );
                 return (
                   <tr key={`${slot.day}-${slot.time}-${idx}`} className="transition hover:bg-white/[0.025]">
-                    <td className="px-5 py-3.5 font-bold uppercase text-[#FF8252]">{slot.day}</td>
+                    <td className="px-5 py-3.5 font-bold uppercase text-[#FF5C64]">{slot.day}</td>
                     <td className="font-mono-num px-5 py-3.5 text-white">{slot.time}</td>
                     <td className="px-5 py-3.5">
                       <p className="font-semibold text-white">{slot.title}</p>
-                      <p className="text-[11px] uppercase tracking-wider text-[#6E7787]">{slot.category}</p>
+                      <p className="text-[11px] uppercase tracking-wider text-[#71717A]">{slot.category}</p>
                     </td>
-                    <td className="px-5 py-3.5 text-[#C8CFD9]">{slot.coach}</td>
-                    <td className="px-5 py-3.5 text-[#848E9E]">{slot.duration}</td>
+                    <td className="px-5 py-3.5 text-[#D4D4D8]">{slot.coach}</td>
+                    <td className="px-5 py-3.5 text-[#A1A1AA]">{slot.duration}</td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-2">
                         {matchedProgram && (
@@ -339,17 +333,17 @@ export function ServicesPage() {
           >
             <div className="relative aspect-[16/8]">
               <SafeImage src={activeProgram.image} alt={activeProgram.title} className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-[#0C0F15]/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C0C] via-[#0C0C0C]/30 to-transparent" />
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Close program details"
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-[#FF5420]"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-[#E50914]"
               >
                 <X className="h-5 w-5" />
               </button>
               <div className="absolute bottom-5 left-6">
-                <span className="rounded bg-[#FF5420] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                <span className="rounded bg-[#E50914] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                   {activeProgram.category} · {activeProgram.intensity}
                 </span>
                 <h2 className="mt-2 font-display text-4xl font-extrabold uppercase text-white">
@@ -358,37 +352,37 @@ export function ServicesPage() {
               </div>
             </div>
             <div className="p-6 sm:p-8">
-              <p className="leading-relaxed text-[#C8CFD9]">{activeProgram.description}</p>
-              <div className="mt-6 grid gap-3 rounded-xl border border-white/[0.08] bg-[#06070A]/70 p-4 text-sm sm:grid-cols-3">
+              <p className="leading-relaxed text-[#D4D4D8]">{activeProgram.description}</p>
+              <div className="mt-6 grid gap-3 rounded-xl border border-white/[0.08] bg-[#000000]/70 p-4 text-sm sm:grid-cols-3">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#848E9E]">Lead Coach</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">Lead Coach</span>
                   <p className="mt-1 flex items-center gap-1.5 font-semibold text-white">
-                    <UserCheck className="h-4 w-4 text-[#FF6B35]" />
+                    <UserCheck className="h-4 w-4 text-[#F22630]" />
                     {activeProgram.coach}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#848E9E]">Duration</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">Duration</span>
                   <p className="mt-1 font-semibold text-white">{activeProgram.duration}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#848E9E]">Output</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">Output</span>
                   <p className="mt-1 font-semibold text-white">{activeProgram.calories}</p>
                 </div>
               </div>
               <div className="mt-6">
-                <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF8252]">Schedule</h4>
+                <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF5C64]">Schedule</h4>
                 <p className="mt-1 text-sm text-white">{activeProgram.schedule}</p>
               </div>
               {activeProgram.highlights?.length > 0 && (
                 <div className="mt-6">
-                  <h4 className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF8252]">
+                  <h4 className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF5C64]">
                     What You Get
                   </h4>
                   <ul className="grid gap-2.5 sm:grid-cols-2">
                     {activeProgram.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-2 text-sm text-[#D6DCE6]">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF6B35]" />
+                      <li key={h} className="flex items-center gap-2 text-sm text-[#E4E4E7]">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F22630]" />
                         {h}
                       </li>
                     ))}

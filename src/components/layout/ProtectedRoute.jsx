@@ -9,7 +9,7 @@ export function ProtectedRoute({ children, requireAdmin = false }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#06070A]">
+      <div className="flex min-h-screen items-center justify-center bg-[#000000]">
         <LoadingState label="Verifying secure session..." />
       </div>
     );
@@ -17,13 +17,13 @@ export function ProtectedRoute({ children, requireAdmin = false }) {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#06070A] px-4">
+      <div className="flex min-h-screen items-center justify-center bg-[#000000] px-4">
         <div className="arena-card max-w-md rounded-2xl p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FF5420]/15 text-[#FF5420]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E50914]/15 text-[#E50914]">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h1 className="font-display text-3xl font-bold uppercase text-white">Sign In Required</h1>
-          <p className="mt-2 text-sm text-[#848E9E]">
+          <p className="mt-2 text-sm text-[#A1A1AA]">
             {requireAdmin
               ? 'Please sign in with an administrator account to access the Admin Dashboard.'
               : 'Please sign in to view your HomieArena membership pass and account.'}
@@ -41,13 +41,13 @@ export function ProtectedRoute({ children, requireAdmin = false }) {
 
   if (requireAdmin && !isAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#06070A] px-4">
+      <div className="flex min-h-screen items-center justify-center bg-[#000000] px-4">
         <div className="arena-card max-w-md rounded-2xl border-rose-500/25 p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h1 className="font-display text-3xl font-bold uppercase text-white">Admin Access Only</h1>
-          <p className="mt-2 text-sm text-[#848E9E]">
+          <p className="mt-2 text-sm text-[#A1A1AA]">
             Your account does not have administrator privileges.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

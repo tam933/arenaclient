@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Barlow Condensed", sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Inter", "Barlow Condensed", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Core Executive Dark Palette */
-  --color-obsidian: #06070a;
-  --color-obsidian-soft: #0b0d12;
-  --color-charcoal: #10131a;
-  --color-graphite: #161b24;
-  --color-slate-line: rgba(255, 255, 255, 0.08);
-  --color-slate-line-strong: rgba(255, 255, 255, 0.14);
+  /* Core Pure Black & Charcoal Palette */
+  --color-obsidian: #000000;
+  --color-obsidian-soft: #070707;
+  --color-charcoal: #0f0f0f;
+  --color-graphite: #181818;
+  --color-slate-line: rgba(255, 255, 255, 0.1);
+  --color-slate-line-strong: rgba(255, 255, 255, 0.22);
 
-  /* Typography */
-  --color-chalk: #f5f7fa;
-  --color-silver: #b4bcc8;
-  --color-stone-muted: #848e9e;
-  --color-stone-subtle: #646e7f;
+  /* Crisp Monochrome Typography */
+  --color-chalk: #ffffff;
+  --color-silver: #d4d4d8;
+  --color-stone-muted: #9ca3af;
+  --color-stone-subtle: #71717a;
 
-  /* Signature Ember Accent */
-  --color-volt: #ff5420;
-  --color-volt-hover: #e64514;
-  --color-volt-soft: #ff8252;
-  --color-champagne: #e8d5b5;
+  /* Signature Crimson Red Accent */
+  --color-volt: #e50914;
+  --color-volt-hover: #f6121d;
+  --color-volt-soft: #ff5c64;
+  --color-champagne: #f4f4f5;
 }
 
 @layer base {
@@ -38,7 +38,7 @@
   body {
     overflow-x: hidden;
     background-color: var(--color-obsidian);
-    background-image: radial-gradient(circle at 50% -10%, rgba(255, 84, 32, 0.06), transparent 45%);
+    background-image: radial-gradient(circle at 50% -10%, rgba(229, 9, 20, 0.08), transparent 46%);
   }
 
   h1, h2, h3 {
@@ -47,7 +47,7 @@
 
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
 
   .font-mono-num {
@@ -56,7 +56,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgba(255, 84, 32, 0.7);
+    outline: 2px solid rgba(229, 9, 20, 0.75);
     outline-offset: 2px;
   }
 }
@@ -64,9 +64,9 @@
 /* Unified Design System Components */
 @layer components {
   .arena-card {
-    background: linear-gradient(180deg, rgba(19, 23, 32, 0.92) 0%, rgba(12, 15, 21, 0.96) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -24px rgba(0, 0, 0, 0.85);
+    background: linear-gradient(180deg, rgba(18, 18, 18, 0.94) 0%, rgba(9, 9, 9, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 18px 44px -24px rgba(0, 0, 0, 0.9);
   }
 
   .arena-card-hover {
@@ -77,43 +77,43 @@
 
   .arena-card-hover:hover {
     transform: translateY(-3px);
-    border-color: rgba(255, 84, 32, 0.38);
-    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
-      0 24px 48px -20px rgba(0, 0, 0, 0.9),
-      0 0 0 1px rgba(255, 84, 32, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
+      0 26px 52px -22px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(229, 9, 20, 0.22);
   }
 
   .arena-glass {
-    background: rgba(10, 12, 17, 0.78);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-color: rgba(255, 255, 255, 0.12);
   }
 
   .arena-input {
     width: 100%;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background-color: rgba(7, 8, 12, 0.9);
+    border-radius: 0.625rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(8, 8, 8, 0.92);
     padding: 0.72rem 0.95rem;
     font-size: 0.875rem;
-    color: #f5f7fa;
+    color: #ffffff;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   }
 
   .arena-input::placeholder {
-    color: #5e6778;
+    color: #63636b;
   }
 
   .arena-input:hover {
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.26);
   }
 
   .arena-input:focus {
     outline: none;
-    border-color: rgba(255, 84, 32, 0.75);
-    box-shadow: 0 0 0 3px rgba(255, 84, 32, 0.14);
-    background-color: #090b10;
+    border-color: rgba(229, 9, 20, 0.85);
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18);
+    background-color: #050505;
   }
 
   .arena-label {
@@ -123,29 +123,29 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #9ba4b4;
+    color: #a1a1aa;
   }
 
+  /* Primary Crimson Red CTA */
   .btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.75rem;
-    background: linear-gradient(135deg, #ff6a33 0%, #ff4d17 60%, #e03c0d 100%);
+    border-radius: 0.625rem;
+    background: linear-gradient(180deg, #f41822 0%, #e50914 60%, #c80711 100%);
     color: #ffffff;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.22) inset, 0 10px 26px -10px rgba(255, 84, 32, 0.65);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    letter-spacing: 0.04em;
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.2) inset, 0 12px 28px -10px rgba(229, 9, 20, 0.65);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, background-color 0.2s ease;
     cursor: pointer;
   }
 
   .btn-primary:hover:not(:disabled) {
-    filter: brightness(1.07);
+    filter: brightness(1.08);
     transform: translateY(-1px);
-    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.28) inset, 0 14px 32px -10px rgba(255, 84, 32, 0.78);
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.28) inset, 0 16px 34px -10px rgba(229, 9, 20, 0.8);
   }
 
   .btn-primary:active:not(:disabled) {
@@ -157,25 +157,50 @@
     cursor: not-allowed;
   }
 
+  /* Crisp Solid White Secondary CTA (matches "View Success Stories") */
+  .btn-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.625rem;
+    background: #ffffff;
+    color: #09090b;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 10px 26px -12px rgba(255, 255, 255, 0.35);
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-white:hover:not(:disabled) {
+    background: #f1f1f3;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 32px -12px rgba(255, 255, 255, 0.45);
+  }
+
+  .btn-white:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
   .btn-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.035);
-    color: #f5f7fa;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    border-radius: 0.625rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
     cursor: pointer;
   }
 
   .btn-secondary:hover:not(:disabled) {
-    border-color: rgba(255, 84, 32, 0.5);
-    background: rgba(255, 84, 32, 0.08);
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.1);
     color: #ffffff;
   }
 
@@ -184,42 +209,42 @@
     align-items: center;
     gap: 0.4rem;
     border-radius: 9999px;
-    border: 1px solid rgba(255, 84, 32, 0.3);
-    background: rgba(255, 84, 32, 0.1);
-    color: #ff9166;
+    border: 1px solid rgba(229, 9, 20, 0.38);
+    background: rgba(229, 9, 20, 0.12);
+    color: #ff6b72;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
   }
 
   .text-gradient-ember {
-    background: linear-gradient(120deg, #ff7e47 0%, #ff5420 55%, #ff9b6a 100%);
+    background: linear-gradient(120deg, #ff3b45 0%, #e50914 55%, #ff6b72 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .ambient-glow {
-    background: radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255, 84, 32, 0.16), transparent 72%);
+    background: radial-gradient(ellipse 60% 45% at 50% 0%, rgba(229, 9, 20, 0.14), transparent 72%);
   }
 
   .bg-arena-grid {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     background-size: 56px 56px;
   }
 
   .arena-divider {
     height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 25%, rgba(255, 84, 32, 0.25) 50%, rgba(255, 255, 255, 0.1) 75%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 25%, rgba(229, 9, 20, 0.4) 50%, rgba(255, 255, 255, 0.12) 75%, transparent 100%);
   }
 }
 
 /* Native select option colors for dark theme */
 select option {
-  background-color: #0e1118;
-  color: #f5f7fa;
+  background-color: #0e0e0e;
+  color: #ffffff;
 }
 
 /* Sleek Scrollbars */
@@ -228,14 +253,14 @@ select option {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #06070a;
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232834;
+  background: #27272a;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff5420;
+  background: #e50914;
 }
 
 /* Animations */
@@ -308,6 +333,6 @@ select option {
   .no-print { display: none !important; }
   html, body {
     background: #ffffff !important;
-    color: #0b0d12 !important;
+    color: #09090b !important;
   }
 }

@@ -31,7 +31,7 @@ export function SafeImage({
   if (!activeSrc || stage === 'empty') {
     return (
       <div
-        className={`flex items-center justify-center bg-gradient-to-br from-[#161b24] to-[#0b0d12] text-white/25 ${className}`}
+        className={`flex items-center justify-center bg-gradient-to-br from-[#181818] to-[#0A0A0A] text-white/25 ${className}`}
         aria-label={alt}
       >
         <Dumbbell className="h-9 w-9" />

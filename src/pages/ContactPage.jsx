@@ -61,7 +61,7 @@ export function ContactPage() {
     : 'Hi HomieArena! I have an inquiry.';
 
   return (
-    <div className="bg-[#06070A] pb-24 pt-24">
+    <div className="bg-[#000000] pb-24 pt-24">
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <SectionHeader
           as="h1"
@@ -104,7 +104,7 @@ export function ContactPage() {
               },
             ].map(({ icon: Icon, title, line1, line2, href, actions }) => (
               <div key={title} className="arena-card arena-card-hover flex items-start gap-4 rounded-2xl p-5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FF5420]/25 bg-[#FF5420]/10 text-[#FF7A45]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E50914]/25 bg-[#E50914]/10 text-[#FF3B45]">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -112,14 +112,14 @@ export function ContactPage() {
                   {href ? (
                     <a
                       href={href}
-                      className="mt-1 block break-all text-sm font-medium text-[#E4E7EC] transition hover:text-[#FF8252]"
+                      className="mt-1 block break-all text-sm font-medium text-[#F4F4F5] transition hover:text-[#FF5C64]"
                     >
                       {line1}
                     </a>
                   ) : (
-                    <p className="mt-1 text-sm font-medium text-[#E4E7EC]">{line1}</p>
+                    <p className="mt-1 text-sm font-medium text-[#F4F4F5]">{line1}</p>
                   )}
-                  <p className="text-xs text-[#848E9E]">{line2}</p>
+                  <p className="text-xs text-[#A1A1AA]">{line2}</p>
                   {actions && (
                     <div className="mt-2.5 flex flex-wrap gap-2">
                       {actions.map((action) => (
@@ -128,7 +128,7 @@ export function ContactPage() {
                           href={action.href}
                           target={action.external ? '_blank' : undefined}
                           rel={action.external ? 'noopener noreferrer' : undefined}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF5420]/30 bg-[#FF5420]/10 px-2.5 py-1 text-[11px] font-semibold text-[#FF9166] transition hover:border-[#FF5420]/60 hover:bg-[#FF5420]/20"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E50914]/30 bg-[#E50914]/10 px-2.5 py-1 text-[11px] font-semibold text-[#FF7A80] transition hover:border-[#E50914]/60 hover:bg-[#E50914]/20"
                         >
                           {action.label === 'WhatsApp' && <MessageCircle className="h-3.5 w-3.5" />}
                           {action.label}
@@ -144,13 +144,13 @@ export function ContactPage() {
           <div className="arena-card rounded-2xl p-6 sm:p-8 lg:col-span-3">
             {sent ? (
               <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5420]/15 text-[#FF6B35]">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E50914]/15 text-[#F22630]">
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
                 <h3 className="font-display text-3xl font-extrabold uppercase text-white">
                   Message Received!
                 </h3>
-                <p className="mt-2 max-w-md text-sm text-[#848E9E]">
+                <p className="mt-2 max-w-md text-sm text-[#A1A1AA]">
                   {emailNotified
                     ? `Your inquiry has been saved and emailed directly to ${CONTACT_EMAIL}.`
                     : 'Your inquiry has been saved to our Admin Dashboard inbox. For an instant reply, send it on WhatsApp too.'}
@@ -180,7 +180,7 @@ export function ContactPage() {
                   <h3 className="font-display text-3xl font-extrabold uppercase text-white">
                     Send An Inquiry
                   </h3>
-                  <p className="mt-1 text-sm text-[#848E9E]">
+                  <p className="mt-1 text-sm text-[#A1A1AA]">
                     Protected with server-side validation and rate limiting.
                   </p>
                 </div>

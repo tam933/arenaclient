@@ -122,7 +122,7 @@ export function PageSliderPage() {
   const activeSlide = SLIDES[activeIndex];
 
   return (
-    <div className="relative w-full overflow-x-clip bg-[#06070A]">
+    <div className="relative w-full overflow-x-clip bg-[#000000]">
       {SLIDES.map((slide, idx) => {
         if (!mountedIndices.has(idx)) return null;
 
@@ -138,11 +138,11 @@ export function PageSliderPage() {
                 ? 'animate-slide-in-right'
                 : 'animate-slide-in-left'
               : '';
-          slideClass = `relative z-10 flex min-h-screen w-full flex-col bg-[#06070A] ${enterAnim}`;
+          slideClass = `relative z-10 flex min-h-screen w-full flex-col bg-[#000000] ${enterAnim}`;
         } else if (isExiting) {
           const exitAnim =
             direction === 'next' ? 'animate-slide-out-left' : 'animate-slide-out-right';
-          slideClass = `pointer-events-none absolute inset-x-0 top-0 z-0 flex min-h-screen w-full flex-col bg-[#06070A] ${exitAnim}`;
+          slideClass = `pointer-events-none absolute inset-x-0 top-0 z-0 flex min-h-screen w-full flex-col bg-[#000000] ${exitAnim}`;
         }
 
         return (
@@ -170,7 +170,7 @@ export function PageSliderPage() {
               type="button"
               onClick={handlePrev}
               aria-label="Previous page slide"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[#C8CFD9] transition hover:bg-white/10 hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[#D4D4D8] transition hover:bg-white/10 hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -185,14 +185,14 @@ export function PageSliderPage() {
                   title={slide.label}
                   className={`h-2 rounded-full transition-all duration-300 ${
                     idx === activeIndex
-                      ? 'w-6 bg-[#FF5420]'
+                      ? 'w-6 bg-[#E50914]'
                       : 'w-2 bg-white/25 hover:bg-white/50'
                   }`}
                 />
               ))}
             </div>
 
-            <span className="min-w-[78px] text-center text-[10px] font-bold uppercase tracking-[0.14em] text-[#F5F7FA]">
+            <span className="min-w-[78px] text-center text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFFFFF]">
               {activeIndex + 1}/{SLIDES.length} · {activeSlide.label}
             </span>
 
@@ -200,7 +200,7 @@ export function PageSliderPage() {
               type="button"
               onClick={handleNext}
               aria-label="Next page slide"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[#C8CFD9] transition hover:bg-white/10 hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[#D4D4D8] transition hover:bg-white/10 hover:text-white"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -210,7 +210,7 @@ export function PageSliderPage() {
               onClick={() => setIsPlaying((p) => !p)}
               aria-label={isPlaying ? 'Pause auto-slide' : 'Resume auto-slide'}
               title={isPlaying ? 'Pause auto-slide' : 'Resume auto-slide'}
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#FF5420]/40 bg-[#FF5420]/15 text-[#FF8252] transition hover:bg-[#FF5420] hover:text-white"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E50914]/40 bg-[#E50914]/15 text-[#FF5C64] transition hover:bg-[#E50914] hover:text-white"
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             </button>
@@ -221,7 +221,7 @@ export function PageSliderPage() {
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/10">
               <div
                 key={`${activeIndex}-${tick}`}
-                className="animate-slide-progress h-full bg-gradient-to-r from-[#FF7A45] to-[#FF5420]"
+                className="animate-slide-progress h-full bg-gradient-to-r from-[#FF3B45] to-[#E50914]"
               />
             </div>
           )}

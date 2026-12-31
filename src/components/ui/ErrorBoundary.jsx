@@ -21,13 +21,13 @@ export class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#06070A] px-4 text-[#F5F7FA]">
+        <div className="flex min-h-screen items-center justify-center bg-[#000000] px-4 text-white">
           <div className="arena-card max-w-md rounded-2xl p-8 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E50914]/15 text-[#FF5C64]">
               <AlertTriangle className="h-6 w-6" />
             </div>
             <h1 className="font-display text-3xl font-extrabold uppercase">Something Went Wrong</h1>
-            <p className="mt-2 text-sm text-[#848E9E]">{this.state.message}</p>
+            <p className="mt-2 text-sm text-[#A1A1AA]">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.assign('/')}

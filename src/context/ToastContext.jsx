@@ -28,18 +28,18 @@ export function ToastProvider({ children }) {
               role="status"
               className={`animate-fade-up flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-xl ${
                 isErr
-                  ? 'border-rose-500/35 bg-[#1b0f13]/95 text-rose-100'
+                  ? 'border-rose-500/35 bg-[#1A0A0C]/95 text-rose-100'
                   : isInfo
-                  ? 'border-sky-500/25 bg-[#0e1420]/95 text-[#F5F7FA]'
-                  : 'border-[#FF5420]/35 bg-[#181210]/95 text-[#F5F7FA]'
+                  ? 'border-white/20 bg-[#111111]/95 text-white'
+                  : 'border-[#E50914]/40 bg-[#150A0B]/95 text-white'
               }`}
             >
               {isErr ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
               ) : isInfo ? (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-white" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B35]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E50914]" />
               )}
               <span className="flex-1 leading-snug">{toast.message}</span>
               <button

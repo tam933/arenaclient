@@ -97,13 +97,13 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="bg-[#06070A] pb-24 pt-28">
+    <div className="bg-[#000000] pb-24 pt-28">
       <section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* Profile Header Card */}
         <div className="arena-card rounded-3xl p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-4">
-              <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF7A45] via-[#FF5420] to-[#C73409] text-2xl font-extrabold uppercase text-white shadow-lg shadow-[#FF5420]/25">
+              <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF3B45] via-[#E50914] to-[#99060D] text-2xl font-extrabold uppercase text-white shadow-lg shadow-[#E50914]/25">
                 {user?.name?.charAt(0) || <User />}
               </div>
               <div className="min-w-0">
@@ -115,8 +115,8 @@ export function ProfilePage() {
                     {isAdmin ? 'Admin' : 'Member'}
                   </span>
                 </div>
-                <p className="truncate text-sm text-[#848E9E]">{user?.email}</p>
-                {user?.phone && <p className="text-xs text-[#646E7F]">{user.phone}</p>}
+                <p className="truncate text-sm text-[#A1A1AA]">{user?.email}</p>
+                {user?.phone && <p className="text-xs text-[#71717A]">{user.phone}</p>}
               </div>
             </div>
 
@@ -132,7 +132,7 @@ export function ProfilePage() {
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#FF5420]/40 bg-[#FF5420]/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FF8252] transition hover:bg-[#FF5420]/20"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E50914]/40 bg-[#E50914]/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FF5C64] transition hover:bg-[#E50914]/20"
                 >
                   <Shield className="h-4 w-4" />
                   Admin Dashboard
@@ -222,12 +222,12 @@ export function ProfilePage() {
               {memberships.map((m) => (
                 <div
                   key={m.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#FF5420]/30 bg-gradient-to-br from-[#201410] via-[#12151e] to-[#0a0d12] p-6 shadow-xl"
+                  className="flex flex-col justify-between rounded-2xl border border-[#E50914]/30 bg-gradient-to-br from-[#1A0A0C] via-[#121212] to-[#0A0A0A] p-6 shadow-xl"
                 >
                   <div>
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
                       <div className="flex items-center gap-2.5">
-                        <Flame className="h-5 w-5 text-[#FF5420]" />
+                        <Flame className="h-5 w-5 text-[#E50914]" />
                         <span className="font-display text-2xl font-bold uppercase text-white">
                           {m.planName}
                         </span>
@@ -248,11 +248,11 @@ export function ProfilePage() {
                     </div>
                     <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                       <div>
-                        <span className="text-[#848E9E]">Member Code</span>
+                        <span className="text-[#A1A1AA]">Member Code</span>
                         <button
                           type="button"
                           onClick={() => copyCode(m.memberCode)}
-                          className="font-mono-num mt-0.5 inline-flex items-center gap-1.5 font-bold text-[#FF8252] hover:text-white"
+                          className="font-mono-num mt-0.5 inline-flex items-center gap-1.5 font-bold text-[#FF5C64] hover:text-white"
                           title="Copy member code"
                         >
                           {m.memberCode}
@@ -260,17 +260,17 @@ export function ProfilePage() {
                         </button>
                       </div>
                       <div>
-                        <span className="text-[#848E9E]">Billing</span>
+                        <span className="text-[#A1A1AA]">Billing</span>
                         <p className="mt-0.5 font-semibold capitalize text-white">
                           {m.billingCycle} (${Number(m.totalPrice).toFixed(2)})
                         </p>
                       </div>
                       <div>
-                        <span className="text-[#848E9E]">Coach</span>
+                        <span className="text-[#A1A1AA]">Coach</span>
                         <p className="mt-0.5 font-semibold text-white">{m.preferredTrainer}</p>
                       </div>
                       <div>
-                        <span className="text-[#848E9E]">Start Date</span>
+                        <span className="text-[#A1A1AA]">Start Date</span>
                         <p className="font-mono-num mt-0.5 font-semibold text-white">{m.startDate}</p>
                       </div>
                     </div>

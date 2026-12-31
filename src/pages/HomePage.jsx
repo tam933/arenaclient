@@ -2,15 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
-  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   Calculator,
   Check,
+  ChevronRight,
   Clock,
   Dumbbell,
-  Flame,
-  RefreshCw,
   ShieldCheck,
   Sparkles,
   Star,
@@ -18,11 +16,18 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { api, API_UNAVAILABLE_MESSAGE } from '../api/client.js';
+import { api } from '../api/client.js';
+import {
+  FALLBACK_GALLERY,
+  FALLBACK_PLANS,
+  FALLBACK_PROGRAMS,
+  FALLBACK_STATS,
+  FALLBACK_TRAINERS,
+} from '../data/fallbackData.js';
 import { SafeImage } from '../components/ui/SafeImage.jsx';
 import { SectionHeader } from '../components/ui/SectionHeader.jsx';
 
-const HERO_IMG = '/images/hero-gym.jpg';
+const HERO_IMG = '/images/hero-athletes.jpg';
 
 const TICKER_ITEMS = [
   'Strength Floor',
@@ -123,7 +128,6 @@ export function HomePage() {
   const [liveStats, setLiveStats] = useState(null);
   const [billing, setBilling] = useState('monthly');
   const [loading, setLoading] = useState(true);
-  const [apiError, setApiError] = useState(false);
 
   // Interactive BMI & Fitness Plan Finder
   const [unit, setUnit] = useState('metric');
@@ -135,7 +139,6 @@ export function HomePage() {
 
   const fetchHomeData = () => {
     setLoading(true);
-    setApiError(false);
     Promise.all([
       api.get('/programs'),
       api.get('/plans'),
@@ -147,15 +150,24 @@ export function HomePage() {
         const fetchedPlans = [...(planRes.data?.data || [])].sort(
           (a, b) => Number(a.monthlyPrice || 0) - Number(b.monthlyPrice || 0)
         );
-        setPrograms((progRes.data?.data || []).slice(0, 4));
-        setAllPlans(fetchedPlans);
-        setPlans(fetchedPlans.slice(0, 3));
-        setTrainers((trRes.data?.data || []).slice(0, 4));
-        setGallery((galRes.data?.data || []).slice(0, 6));
-        setLiveStats(statRes.data?.data || null);
+        const safePrograms = progRes.data?.data?.length ? progRes.data.data : FALLBACK_PROGRAMS;
+        const safePlans = fetchedPlans.length ? fetchedPlans : FALLBACK_PLANS;
+        const safeTrainers = trRes.data?.data?.length ? trRes.data.data : FALLBACK_TRAINERS;
+        const safeGallery = galRes.data?.data?.length ? galRes.data.data : FALLBACK_GALLERY;
+        setPrograms(safePrograms.slice(0, 4));
+        setAllPlans(safePlans);
+        setPlans(safePlans.slice(0, 3));
+        setTrainers(safeTrainers.slice(0, 4));
+        setGallery(safeGallery.slice(0, 6));
+        setLiveStats(statRes.data?.data || FALLBACK_STATS);
       })
       .catch(() => {
-        setApiError(true);
+        setPrograms(FALLBACK_PROGRAMS.slice(0, 4));
+        setAllPlans(FALLBACK_PLANS);
+        setPlans(FALLBACK_PLANS.slice(0, 3));
+        setTrainers(FALLBACK_TRAINERS.slice(0, 4));
+        setGallery(FALLBACK_GALLERY.slice(0, 6));
+        setLiveStats(FALLBACK_STATS);
       })
       .finally(() => {
         setLoading(false);
@@ -229,101 +241,98 @@ export function HomePage() {
   };
 
   return (
-    <div className="bg-[#06070A]">
-      {/* Hero Section */}
-      <section className="relative flex min-h-[82vh] items-end overflow-hidden bg-[#06070A] pb-16 pt-28 sm:min-h-[92vh] sm:pb-24">
-        <SafeImage
-          src={HERO_IMG}
-          alt="HomieArena strength and performance gym interior"
-          loading="eager"
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-50"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06070A] via-[#06070A]/60 to-[#06070A]/65" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06070A]/95 via-[#06070A]/50 to-transparent" />
-        <div className="ambient-glow animate-pulse-glow pointer-events-none absolute inset-x-0 top-0 h-96" />
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="animate-fade-up max-w-3xl">
-            <div className="badge-ember mb-6 px-4 py-1.5 text-[11px] backdrop-blur-md">
-              <Flame className="h-3.5 w-3.5" /> Austin’s Premier Strength & Conditioning Club
-            </div>
-            <h1 className="font-display text-5xl font-extrabold uppercase leading-[0.88] text-[#F5F7FA] sm:text-7xl md:text-8xl lg:text-[98px]">
-              Train Hard.
-              <br />
-              Rise <span className="text-gradient-ember">Together.</span>
+    <div className="bg-[#000000] text-white">
+      {/* Hero Section — Reference-Inspired Full-Bleed Dark Framing */}
+      <section className="relative overflow-hidden bg-[#000000] pt-24 sm:pt-28">
+        {/* Centered Top Headline, Subtitle & Dual CTA Buttons on Pure Black */}
+        <div className="relative z-20 mx-auto w-full max-w-4xl px-4 pb-6 text-center sm:px-6 sm:pb-8">
+          <div className="animate-fade-up">
+            <h1 className="font-display mx-auto max-w-3xl text-3xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl md:text-[54px]">
+              Transform Your Body.{' '}
+              <span className="text-[#E50914]">Build Real Strength.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#B4BCC8] sm:text-lg">
-              A no-ego performance arena engineered with calibrated iron, sprint turf, technical combat rounds, and coaches committed to every milestone.
+            <p className="mx-auto mt-3.5 max-w-2xl text-sm leading-relaxed text-[#E4E4E7] sm:text-base md:text-[17px]">
+              Whether your goal is fat loss, muscle gain, strength, or confidence, our expert coaches and personalized programs help you achieve results that last.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
-              <Link to="/register-membership" className="btn-primary group px-7 py-3.5 text-xs sm:text-sm">
-                Start Your Membership
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link to="/services" className="btn-secondary px-7 py-3.5 text-xs sm:text-sm backdrop-blur-md">
-                Explore Programs
+
+            {/* Dual High-Contrast CTAs: Solid White + Solid Crimson Red */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7 sm:gap-4">
+              <a
+                href="#success-stories"
+                className="btn-white px-6 py-3 text-sm sm:px-7 sm:py-3.5"
+              >
+                View Success Stories
+              </a>
+              <Link
+                to="/register-membership"
+                className="btn-primary group px-6 py-3 text-sm sm:px-7 sm:py-3.5"
+              >
+                Start Your Transformation
+                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
+        </div>
 
-          <div className="mt-14 grid max-w-4xl grid-cols-2 gap-6 border-t border-white/[0.12] pt-8 sm:grid-cols-4">
-            {[
-              [liveStats ? liveStats.totalPrograms : '6', 'Live Programs'],
-              [liveStats ? liveStats.totalTrainers : '4', 'Certified Coaches'],
-              [liveStats ? `${liveStats.totalClientsCoached}+` : '930+', 'Athletes Coached'],
-              [liveStats && liveStats.avgTrainerRating ? `${liveStats.avgTrainerRating}/5` : '4.9/5', 'Coach Rating'],
-            ].map(([val, label]) => (
-              <div key={label} className="space-y-1">
-                <p className="font-mono-num font-display text-3xl font-extrabold text-[#F5F7FA] sm:text-4xl">
-                  {val}
-                </p>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#848E9E]">
-                  {label}
-                </p>
-              </div>
-            ))}
+        {/* Full-Bleed Gym Photography with Seamless Top Fade + White Rounded Frame Overlay */}
+        <div className="relative mx-auto -mt-4 w-full overflow-hidden sm:-mt-8">
+          <div className="relative h-[320px] w-full sm:h-[440px] md:h-[520px] lg:h-[580px]">
+            <SafeImage
+              src={HERO_IMG}
+              alt="HomieArena athletes performing dumbbell renegade rows in a modern sunlit dark gym"
+              loading="eager"
+              fetchPriority="high"
+              fallbackSrc="/images/hero-gym.jpg"
+              className="absolute inset-0 h-full w-full object-cover object-[center_44%] sm:object-[center_42%]"
+            />
+
+            {/* Smooth Pure-Black Top & Bottom Vignettes (leaves center bright & vibrant) */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black via-black/70 to-transparent sm:h-36" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black via-black/55 to-transparent sm:h-32" />
+
+            {/* Signature Thin White Rounded Border Frame enclosing BOTH athletes cleanly */}
+            <div className="pointer-events-none absolute inset-x-4 bottom-6 top-[16%] z-10 mx-auto max-w-[1160px] sm:inset-x-8 sm:bottom-9 sm:top-[15%] lg:inset-x-12">
+              <div className="h-full w-full rounded-[18px] border-[1.5px] border-white/85 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.85)] sm:rounded-[26px]" />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Brand Ticker */}
-      <div className="overflow-hidden border-y border-white/[0.08] bg-gradient-to-r from-[#FF4D17] via-[#FF642B] to-[#FF4D17] py-3.5 text-[#06070A]">
-        <div className="animate-marquee flex items-center gap-8 font-display text-lg font-extrabold uppercase tracking-[0.2em]">
+      {/* Compact Club Metrics Bar */}
+      <section className="border-t border-white/[0.1] bg-[#000000] py-10">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 text-center sm:grid-cols-4 sm:px-6 lg:px-8">
+          {[
+            [liveStats ? liveStats.totalPrograms : '6', 'Live Programs'],
+            [liveStats ? liveStats.totalTrainers : '4', 'Certified Coaches'],
+            [liveStats ? `${liveStats.totalClientsCoached}+` : '930+', 'Athletes Coached'],
+            [liveStats && liveStats.avgTrainerRating ? `${liveStats.avgTrainerRating}/5` : '4.9/5', 'Coach Rating'],
+          ].map(([val, label]) => (
+            <div key={label} className="space-y-1">
+              <p className="font-mono-num text-3xl font-extrabold text-white sm:text-4xl">
+                {val}
+              </p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A1A1AA]">
+                {label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Crimson Brand Ticker */}
+      <div className="overflow-hidden border-y border-white/[0.1] bg-[#E50914] py-3.5 text-white">
+        <div className="animate-marquee flex items-center gap-8 text-sm font-extrabold uppercase tracking-[0.22em] sm:text-base">
           {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
             <span key={idx} className="inline-flex items-center gap-8 whitespace-nowrap">
               {item}
-              <span className="h-1.5 w-1.5 rotate-45 bg-[#06070A]/80" />
+              <span className="h-1.5 w-1.5 rotate-45 bg-white/80" />
             </span>
           ))}
         </div>
       </div>
 
-      {/* API Offline Notice */}
-      {apiError && (
-        <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 text-sm text-amber-100">
-            <div className="flex items-center gap-3">
-              <AlertCircle className="h-5 w-5 shrink-0 text-amber-300" />
-              <span>
-                {import.meta.env.DEV ? (
-                  <>
-                    Unable to reach the HomieArena API server on port 5000. Make sure the backend is running (<code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">cd backend &amp;&amp; npm start</code>).
-                  </>
-                ) : (
-                  API_UNAVAILABLE_MESSAGE
-                )}
-              </span>
-            </div>
-            <button type="button" onClick={fetchHomeData} className="btn-secondary px-4 py-2 text-xs">
-              <RefreshCw className="h-3.5 w-3.5" /> Retry
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Arena Difference */}
-      <section className="bg-arena-grid relative border-b border-white/[0.06] py-24">
+      <section className="bg-arena-grid relative border-b border-white/[0.08] py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeader
@@ -333,9 +342,9 @@ export function HomePage() {
             />
             <Link
               to="/about"
-              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#FF8252] transition hover:text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:text-[#FF5C64]"
             >
-              Our Full Story <ArrowUpRight className="h-4 w-4" />
+              Our Full Story <ArrowUpRight className="h-4 w-4 text-[#E50914]" />
             </Link>
           </div>
 
@@ -343,15 +352,15 @@ export function HomePage() {
             {PILLARS.map(({ icon: Icon, title, desc }, idx) => (
               <div key={title} className="arena-card arena-card-hover group rounded-2xl p-6">
                 <div className="mb-5 flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#FF5420]/25 bg-[#FF5420]/10 text-[#FF7A45] transition duration-300 group-hover:bg-[#FF5420] group-hover:text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E50914]/30 bg-[#E50914]/12 text-[#FF5C64] transition duration-300 group-hover:bg-[#E50914] group-hover:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <span className="font-mono-num text-[11px] font-semibold text-[#4B5465]">
+                  <span className="font-mono-num text-[11px] font-semibold text-[#52525B]">
                     0{idx + 1}
                   </span>
                 </div>
-                <h3 className="font-display text-2xl font-bold uppercase text-[#F5F7FA]">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#848E9E]">{desc}</p>
+                <h3 className="font-display text-xl font-bold text-white">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">{desc}</p>
               </div>
             ))}
           </div>
@@ -367,7 +376,7 @@ export function HomePage() {
               title="Engineered For Real Output"
               subtitle="Pick your discipline or combine them — click any card to inspect schedule, coach, and highlights."
             />
-            <Link to="/services" className="btn-secondary shrink-0 px-5 py-2.5 text-xs">
+            <Link to="/services" className="btn-white shrink-0 px-5 py-2.5 text-xs">
               All Programs <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -377,40 +386,40 @@ export function HomePage() {
               ? Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="arena-card min-h-[320px] animate-pulse rounded-2xl bg-[#10131A]"
+                    className="arena-card min-h-[320px] animate-pulse rounded-2xl bg-[#111111]"
                   />
                 ))
               : programs.map((prog) => (
                   <Link
                     key={prog.id}
                     to={`/services?program=${encodeURIComponent(prog.id)}`}
-                    className="arena-card arena-card-hover group relative flex min-h-[330px] flex-col justify-end overflow-hidden rounded-2xl"
+                    className="arena-card arena-card-hover group relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl"
                   >
                     <SafeImage
                       src={prog.image}
                       alt={prog.title}
                       className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06070A] via-[#06070A]/60 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
                     <div className="relative z-10 p-6 sm:p-8">
                       <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em]">
-                        <span className="rounded-md bg-[#FF5420] px-2.5 py-1 text-white shadow-sm">
+                        <span className="rounded-md bg-[#E50914] px-2.5 py-1 text-white shadow-sm">
                           {prog.category}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-black/60 px-2.5 py-1 text-[#DCE1E9] backdrop-blur-sm">
-                          <Clock className="h-3 w-3 text-[#FF8252]" /> {prog.duration}
+                        <span className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-black/70 px-2.5 py-1 text-[#E4E4E7] backdrop-blur-sm">
+                          <Clock className="h-3 w-3 text-[#FF5C64]" /> {prog.duration}
                         </span>
-                        <span className="rounded-md border border-white/15 bg-black/60 px-2.5 py-1 text-[#DCE1E9] backdrop-blur-sm">
+                        <span className="rounded-md border border-white/20 bg-black/70 px-2.5 py-1 text-[#E4E4E7] backdrop-blur-sm">
                           {prog.intensity}
                         </span>
                       </div>
-                      <h3 className="font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
+                      <h3 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
                         {prog.title}
                       </h3>
-                      <p className="mt-2 line-clamp-2 max-w-lg text-sm text-[#B4BCC8]">
+                      <p className="mt-2 line-clamp-2 max-w-lg text-sm text-[#D4D4D8]">
                         {prog.description}
                       </p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF8252] transition group-hover:text-white">
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5C64] transition group-hover:text-white">
                         View Schedule &amp; Details <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                       </span>
                     </div>
@@ -421,7 +430,7 @@ export function HomePage() {
       </section>
 
       {/* Interactive BMI & Plan Finder */}
-      <section className="border-t border-white/[0.06] bg-[#090B10] py-20">
+      <section className="border-t border-white/[0.08] bg-[#080808] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-5 lg:items-center">
             <div className="lg:col-span-2">
@@ -430,7 +439,7 @@ export function HomePage() {
                 title="Find Your Ideal Arena Blueprint"
                 subtitle="Enter your metrics and goal to get an instant BMI check, daily calorie & protein estimate, and matched training plan."
               />
-              <div className="mt-6 inline-flex rounded-xl border border-white/[0.08] bg-[#06070A] p-1">
+              <div className="mt-6 inline-flex rounded-xl border border-white/[0.12] bg-[#000000] p-1">
                 {[
                   ['metric', 'Metric (kg / cm)'],
                   ['imperial', 'Imperial (lb / in)'],
@@ -451,7 +460,7 @@ export function HomePage() {
                       }
                     }}
                     className={`rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
-                      unit === id ? 'bg-[#FF5420] text-white' : 'text-[#848E9E] hover:text-white'
+                      unit === id ? 'bg-[#E50914] text-white' : 'text-[#A1A1AA] hover:text-white'
                     }`}
                   >
                     {label}
@@ -514,20 +523,20 @@ export function HomePage() {
                   </p>
                 )}
 
-                <button type="submit" className="btn-primary w-full py-3 text-xs sm:text-sm">
+                <button type="submit" className="btn-primary w-full py-3.5 text-xs sm:text-sm">
                   <Calculator className="h-4 w-4" /> Calculate My Blueprint
                 </button>
               </form>
 
               {calcResult && (
-                <div className="animate-fade-up mt-6 rounded-2xl border border-[#FF5420]/30 bg-[#06070A]/80 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+                <div className="animate-fade-up mt-6 rounded-2xl border border-[#E50914]/35 bg-black/85 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF5420]/15 text-[#FF7A45]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E50914]/15 text-[#FF5C64]">
                         <Activity className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#848E9E]">Your BMI Result</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">Your BMI Result</p>
                         <p className="font-mono-num font-display text-3xl font-extrabold text-white">
                           {calcResult.bmi}
                         </p>
@@ -538,27 +547,27 @@ export function HomePage() {
                     </span>
                   </div>
                   <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-                    <div className="rounded-xl bg-white/[0.03] p-3">
-                      <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Daily Target</p>
+                    <div className="rounded-xl bg-white/[0.04] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">Daily Target</p>
                       <p className="font-mono-num mt-0.5 text-lg font-bold text-white">
                         {calcResult.targetCalories} kcal
                       </p>
                     </div>
-                    <div className="rounded-xl bg-white/[0.03] p-3">
-                      <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Protein Goal</p>
+                    <div className="rounded-xl bg-white/[0.04] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">Protein Goal</p>
                       <p className="font-mono-num mt-0.5 text-lg font-bold text-white">
                         {calcResult.proteinGrams} g / day
                       </p>
                     </div>
-                    <div className="rounded-xl bg-white/[0.03] p-3">
-                      <p className="text-[10px] uppercase tracking-wider text-[#848E9E]">Best Match</p>
-                      <p className="mt-0.5 truncate font-bold text-[#FF8252]">
+                    <div className="rounded-xl bg-white/[0.04] p-3">
+                      <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">Best Match</p>
+                      <p className="mt-0.5 truncate font-bold text-[#FF5C64]">
                         {calcResult.programTitle}
                       </p>
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-[#848E9E]">
+                    <p className="text-xs text-[#A1A1AA]">
                       Recommended tier:{' '}
                       <strong className="text-white">
                         {calcResult.plan?.name || 'Arena Core'}
@@ -583,8 +592,8 @@ export function HomePage() {
       </section>
 
       {/* Membership Plans */}
-      <section className="relative overflow-hidden border-y border-white/[0.08] bg-[#0B0D12] py-24">
-        <div className="ambient-glow pointer-events-none absolute inset-x-0 top-0 h-80 opacity-75" />
+      <section className="relative overflow-hidden border-y border-white/[0.08] bg-[#0B0B0B] py-24">
+        <div className="ambient-glow pointer-events-none absolute inset-x-0 top-0 h-80 opacity-80" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <SectionHeader
@@ -592,7 +601,7 @@ export function HomePage() {
               title="Simple Tiers. Zero Hidden Fees."
               subtitle="Pause or cancel anytime. Save up to 20% with annual billing or apply promo code HOMIE10 at checkout."
             />
-            <div className="inline-flex flex-wrap rounded-xl border border-white/[0.08] bg-[#06070A] p-1">
+            <div className="inline-flex flex-wrap rounded-xl border border-white/[0.12] bg-[#000000] p-1">
               {[
                 ['monthly', 'Monthly'],
                 ['quarterly', 'Quarterly -10%'],
@@ -604,8 +613,8 @@ export function HomePage() {
                   onClick={() => setBilling(id)}
                   className={`rounded-lg px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition sm:px-4 ${
                     billing === id
-                      ? 'bg-[#FF5420] text-white shadow-lg shadow-[#FF5420]/30'
-                      : 'text-[#848E9E] hover:text-white'
+                      ? 'bg-[#E50914] text-white shadow-lg shadow-[#E50914]/30'
+                      : 'text-[#A1A1AA] hover:text-white'
                   }`}
                 >
                   {label}
@@ -619,7 +628,7 @@ export function HomePage() {
               ? Array.from({ length: 3 }).map((_, i) => (
                   <div
                     key={i}
-                    className="arena-card h-[420px] animate-pulse rounded-2xl bg-[#10131A]"
+                    className="arena-card h-[420px] animate-pulse rounded-2xl bg-[#111111]"
                   />
                 ))
               : plans.map((plan) => (
@@ -627,21 +636,21 @@ export function HomePage() {
                     key={plan.id}
                     className={`relative flex flex-col justify-between rounded-2xl border p-7 transition duration-300 ${
                       plan.featured
-                        ? 'border-[#FF5420]/60 bg-gradient-to-b from-[#1e130f] via-[#12141c] to-[#0c0e14] shadow-[0_24px_60px_-20px_rgba(255,84,32,0.28)]'
-                        : 'arena-card hover:border-white/20'
+                        ? 'border-white/50 bg-gradient-to-b from-[#1C0A0D] via-[#101010] to-[#080808] shadow-[0_24px_60px_-20px_rgba(229,9,20,0.32)] ring-1 ring-[#E50914]/35'
+                        : 'arena-card hover:border-white/30'
                     }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-display text-3xl font-extrabold uppercase leading-tight text-white">
+                        <h3 className="font-display text-3xl font-extrabold leading-tight text-white">
                           {plan.name}
                         </h3>
                         {plan.badge && (
                           <span
                             className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
                               plan.featured
-                                ? 'bg-[#FF5420] text-white shadow-md shadow-[#FF5420]/30'
-                                : 'border border-white/10 bg-white/[0.06] text-[#D8DEE8]'
+                                ? 'bg-[#E50914] text-white shadow-md shadow-[#E50914]/30'
+                                : 'border border-white/15 bg-white/[0.06] text-[#E4E4E7]'
                             }`}
                           >
                             {plan.featured && <Sparkles className="h-3 w-3" />}
@@ -649,17 +658,17 @@ export function HomePage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 text-sm text-[#848E9E]">{plan.tagline}</p>
+                      <p className="mt-1.5 text-sm text-[#A1A1AA]">{plan.tagline}</p>
                       <div className="mt-6 flex items-baseline gap-1.5">
-                        <span className="font-mono-num font-display text-5xl font-extrabold text-[#F5F7FA]">
+                        <span className="font-mono-num font-display text-5xl font-extrabold text-white">
                           ${getPriceDisplay(plan)}
                         </span>
-                        <span className="text-sm font-medium text-[#848E9E]">/ month</span>
+                        <span className="text-sm font-medium text-[#A1A1AA]">/ month</span>
                       </div>
-                      <ul className="mt-6 space-y-3 border-t border-white/[0.08] pt-6 text-sm text-[#C8CFD9]">
+                      <ul className="mt-6 space-y-3 border-t border-white/[0.1] pt-6 text-sm text-[#D4D4D8]">
                         {(plan.features || []).slice(0, 5).map((feat) => (
                           <li key={feat} className="flex items-start gap-2.5">
-                            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#FF5420]/15 text-[#FF7A45]">
+                            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#E50914]/15 text-[#FF5C64]">
                               <Check className="h-3 w-3" />
                             </span>
                             <span>{feat}</span>
@@ -669,8 +678,8 @@ export function HomePage() {
                     </div>
                     <Link
                       to={`/register-membership?plan=${plan.id}&cycle=${billing}`}
-                      className={`mt-8 w-full py-3.5 text-xs ${
-                        plan.featured ? 'btn-primary' : 'btn-secondary'
+                      className={`mt-8 w-full py-3.5 text-sm ${
+                        plan.featured ? 'btn-primary' : 'btn-white'
                       }`}
                     >
                       Choose {plan.name} <ArrowRight className="h-4 w-4" />
@@ -682,7 +691,7 @@ export function HomePage() {
           <div className="mt-10 text-center">
             <Link
               to="/plans"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#FF8252] underline decoration-[#FF5420]/50 decoration-2 underline-offset-4 transition hover:text-white"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white underline decoration-[#E50914] decoration-2 underline-offset-4 transition hover:text-[#FF5C64]"
             >
               Compare All {allPlans.length || ''} Plans &amp; Features
               <ArrowUpRight className="h-4 w-4" />
@@ -702,9 +711,9 @@ export function HomePage() {
             />
             <Link
               to="/trainers"
-              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#FF8252] transition hover:text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:text-[#FF5C64]"
             >
-              Full Trainer Profiles <ArrowUpRight className="h-4 w-4" />
+              Full Trainer Profiles <ArrowUpRight className="h-4 w-4 text-[#E50914]" />
             </Link>
           </div>
 
@@ -713,7 +722,7 @@ export function HomePage() {
               ? Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="arena-card aspect-[3/4] animate-pulse rounded-2xl bg-[#10131A]"
+                    className="arena-card aspect-[3/4] animate-pulse rounded-2xl bg-[#111111]"
                   />
                 ))
               : trainers.map((tr) => (
@@ -728,19 +737,19 @@ export function HomePage() {
                         alt={tr.name}
                         className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0C0F15] via-transparent to-transparent" />
-                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
-                        <Star className="h-3 w-3 fill-[#FF5420] text-[#FF5420]" /> {tr.rating}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0C0C0C] via-transparent to-transparent" />
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                        <Star className="h-3 w-3 fill-[#E50914] text-[#E50914]" /> {tr.rating}
                       </span>
                     </div>
                     <div className="p-5">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF8252]">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FF5C64]">
                         {tr.specialty}
                       </p>
-                      <h3 className="mt-1 font-display text-2xl font-bold uppercase text-white">
+                      <h3 className="mt-1 font-display text-2xl font-bold text-white">
                         {tr.name}
                       </h3>
-                      <p className="text-sm text-[#848E9E]">{tr.role}</p>
+                      <p className="text-sm text-[#A1A1AA]">{tr.role}</p>
                     </div>
                   </Link>
                 ))}
@@ -749,7 +758,7 @@ export function HomePage() {
       </section>
 
       {/* Gallery Preview */}
-      <section className="border-t border-white/[0.06] bg-[#0B0D12] py-24">
+      <section className="border-t border-white/[0.08] bg-[#0B0B0B] py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeader
@@ -757,7 +766,7 @@ export function HomePage() {
               title="Energy Captured Daily"
               subtitle="Click any photo to open the full-screen Arena Gallery lightbox."
             />
-            <Link to="/gallery" className="btn-secondary shrink-0 px-5 py-2.5 text-xs">
+            <Link to="/gallery" className="btn-white shrink-0 px-5 py-2.5 text-xs">
               Open Full Gallery <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -774,10 +783,10 @@ export function HomePage() {
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/15 to-transparent p-4 opacity-0 transition duration-300 group-hover:opacity-100">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF8252]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF5C64]">
                     {item.category}
                   </span>
-                  <span className="font-display text-xl font-bold uppercase text-white">
+                  <span className="font-display text-xl font-bold text-white">
                     {item.title}
                   </span>
                 </div>
@@ -787,10 +796,15 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-24">
+      {/* Success Stories / Testimonials */}
+      <section id="success-stories" className="scroll-mt-20 py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader eyebrow="Member Voices" title="Real People. Real Results." align="center" />
+          <SectionHeader
+            eyebrow="Success Stories"
+            title="Real People. Real Results."
+            subtitle="See what consistent coaching, structured blocks, and a high-standard floor unlock."
+            align="center"
+          />
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {TESTIMONIALS.map((t) => (
               <blockquote
@@ -798,16 +812,16 @@ export function HomePage() {
                 className="arena-card arena-card-hover flex flex-col justify-between rounded-2xl p-7"
               >
                 <div>
-                  <div className="mb-4 flex gap-1 text-[#FF5420]">
+                  <div className="mb-4 flex gap-1 text-[#E50914]">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="h-4 w-4 fill-current" />
                     ))}
                   </div>
-                  <p className="text-[15px] leading-relaxed text-[#E4E7EC]">“{t.quote}”</p>
+                  <p className="text-[15px] leading-relaxed text-[#F4F4F5]">“{t.quote}”</p>
                 </div>
-                <footer className="mt-6 border-t border-white/[0.08] pt-4">
+                <footer className="mt-6 border-t border-white/[0.1] pt-4">
                   <p className="font-semibold text-white">{t.name}</p>
-                  <p className="text-xs text-[#848E9E]">{t.meta}</p>
+                  <p className="text-xs text-[#A1A1AA]">{t.meta}</p>
                 </footer>
               </blockquote>
             ))}
@@ -815,37 +829,34 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Final CTA */}
+      {/* Final CTA — Framed Bold Red & Black */}
       <section className="px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-[#FF5420]/35 bg-gradient-to-br from-[#FF5A24] via-[#c73309] to-[#140a07] px-6 py-16 text-center shadow-[0_32px_80px_-28px_rgba(255,84,32,0.5)] sm:px-12 sm:py-20">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-white/25 bg-gradient-to-br from-[#E50914] via-[#A8060E] to-[#0A0203] px-6 py-16 text-center shadow-[0_32px_80px_-28px_rgba(229,9,20,0.45)] sm:px-12 sm:py-20">
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-black/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-black/50 blur-3xl" />
           <div className="relative z-10">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-black/20 backdrop-blur-sm">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/30 bg-black/25 backdrop-blur-sm">
               <Trophy className="h-7 w-7 text-white" />
             </div>
-            <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.94] text-white sm:text-6xl">
+            <h2 className="font-display text-4xl font-extrabold leading-[1.02] text-white sm:text-6xl">
               Claim Your First Month With 10% Off
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-base text-white/90">
               Register online in under two minutes, unlock your instant digital Arena Pass, and apply code{' '}
-              <span className="font-mono-num rounded-md border border-white/25 bg-black/30 px-2.5 py-0.5 font-bold text-white">
+              <span className="font-mono-num rounded-md border border-white/30 bg-black/35 px-2.5 py-0.5 font-bold text-white">
                 HOMIE10
               </span>
               .
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3.5">
-              <Link
-                to="/register-membership"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#06070A] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-black sm:text-sm"
-              >
-                Join HomieArena Now <ArrowRight className="h-4 w-4" />
+              <Link to="/contact" className="btn-white px-7 py-3.5 text-sm">
+                Book a Free Tour
               </Link>
               <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm"
+                to="/register-membership"
+                className="inline-flex items-center gap-2 rounded-[10px] border border-white/30 bg-black px-7 py-3.5 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-neutral-900"
               >
-                Book a Free Tour
+                Start Your Transformation <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
