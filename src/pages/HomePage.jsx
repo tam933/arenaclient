@@ -850,7 +850,7 @@ export function HomePage() {
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3.5">
               <Link to="/contact" className="btn-white px-7 py-3.5 text-sm">
-                Book a Free Tour
+                Book a Free Trial
               </Link>
               <Link
                 to="/register-membership"

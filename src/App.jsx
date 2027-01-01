@@ -4,7 +4,7 @@ import { PublicLayout } from './components/layout/PublicLayout.jsx';
 import { ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { ErrorBoundary } from './components/ui/ErrorBoundary.jsx';
 import { LoadingState } from './components/ui/LoadingState.jsx';
-import { HomePage } from './pages/HomePage.jsx';
+import { PageSliderPage } from './pages/PageSliderPage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
 import { ServicesPage } from './pages/ServicesPage.jsx';
 import { PlansPage } from './pages/PlansPage.jsx';
@@ -23,8 +23,10 @@ export default function App() {
   return (
     <ErrorBoundary>
       <Routes>
+        <Route element={<PublicLayout hideFooter />}>
+          <Route path="/" element={<PageSliderPage />} />
+        </Route>
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/plans" element={<PlansPage />} />

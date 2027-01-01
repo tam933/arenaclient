@@ -309,10 +309,6 @@ select option {
   from { transform: translateX(0); }
   to { transform: translateX(100%); }
 }
-@keyframes slideProgress {
-  from { width: 0%; }
-  to { width: 100%; }
-}
 .animate-slide-in-right {
   animation: slideInRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -324,9 +320,6 @@ select option {
 }
 .animate-slide-out-right {
   animation: slideOutRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.animate-slide-progress {
-  animation: slideProgress 2s linear forwards;
 }
 
 @media print {
